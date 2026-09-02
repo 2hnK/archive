@@ -25,32 +25,8 @@ sortedArticles.forEach((a) => {
   }
 });
 const categories = Object.keys(categoryTree).sort();
-const totalArticleCount = sortedArticles.length;
 const currentCategory = Astro.url.searchParams.get("cat") || "";
 const currentSubcategory = Astro.url.searchParams.get("sub") || "";
-const resolveImageUrl = (imageUrl: string | { src: string } | undefined) =>
-  typeof imageUrl === "string" ? imageUrl : imageUrl?.src;
-
-// Extract raw text for feed preview (removing markdown syntaxes)
-const getSnippet = (body: string) => {
-  if (!body) return "";
-  let text = body
-    .replace(/^---[\s\S]*?---/m, "") // Remove frontmatter
-    .replace(/#{1,6}\s+/g, "") // Remove headings
-    .replace(/!\[.*?\]\(.*?\)/g, "") // Remove images
-    .replace(/\[(.*?)\]\(.*?\)/g, "$1") // Remove links
-    .replace(/[*_]{1,3}(.*?)[*_]{1,3}/g, "$1") // Remove bold/italic
-    .replace(/```[\s\S]*?```/g, "") // Remove code blocks entirely
-    .replace(/`([^`]*)`/g, "$1") // Extract text from inline code
-    .replace(/<[^>]*>/g, "") // Remove HTML tags
-    .replace(/^\s*[-*+]\s+/gm, "") // Remove ul bullet points
-    .replace(/^\s*\d+\.\s+/gm, "") // Remove ol bullet points
-    .replace(/\s+/g, " ") // Replace multiple spaces/newlines with single space
-    .trim();
-  // Cut string long enough for 4 lines. Let line-clamp handle the visual ellipsis.
-  return text.length > 500 ? text.slice(0, 500) + "..." : text;
-};
-
 ---
 
 <BaseLayout title="Articles | DEVARCHIVE" description="모든 아티클 및 저널 목록입니다.">
@@ -62,13 +38,16 @@ const getSnippet = (body: string) => {
   >
     <!-- Editorial Header Section -->
     <div class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 mb-12 md:mb-16 reveal-up">
-      <div class="mx-auto max-w-[900px] flex items-end justify-between gap-6 border-b border-border-color pb-10">
-        <h1
-          class="text-6xl md:text-8xl font-serif font-black tracking-tighter leading-[0.85] uppercase text-text-color"
-        >
-          Articles
-        </h1>
-        <div class="flex shrink-0 items-end gap-8">
+      <div class="mx-auto max-w-[900px] flex items-end justify-between gap-6 border-b border-border-color pb-8">
+        <div>
+          <h1 class="text-5xl md:text-7xl font-serif font-black tracking-tighter mb-3 uppercase text-text-color">
+            Articles
+          </h1>
+          <p class="font-sans text-xs sm:text-sm tracking-wide opacity-50 uppercase tracking-[0.16em]">
+            Thoughts, Knowledge & Engineering Notes
+          </p>
+        </div>
+        <div class="flex shrink-0 items-end gap-8 pb-1">
           <div class="hidden sm:flex items-center glass-pill p-1 select-none mb-0">
             <div class="relative flex items-center">
               <div
@@ -78,11 +57,11 @@ const getSnippet = (body: string) => {
               </div>
 
               <button
-                id="btn-feed"
+                id="btn-list"
                 class="relative z-10 w-[38px] h-[32px] flex justify-center items-center rounded-full outline-none focus:outline-none text-[#1e66f5] dark:text-[#89b4fa] font-bold transition-colors duration-300"
-                aria-label="Feed View"
+                aria-label="List View"
               >
-                <span class="material-symbols-outlined text-[16px]">splitscreen</span>
+                <span class="material-symbols-outlined text-[16px]">format_list_bulleted</span>
               </button>
               <button
                 id="btn-grid"
@@ -165,76 +144,58 @@ const getSnippet = (body: string) => {
         id="article-results"
         class="w-full max-w-[900px] mx-auto min-w-0 transition-opacity duration-500 relative min-h-[70vh]"
       >
-        <!-- VIEW 1: FEED DETAILS (Vertical Scroll Layout) -->
+        <!-- VIEW 1: COMPACT LIST (Default) -->
         <div
-          id="view-feed"
-          class="w-full flex flex-col transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          id="view-list"
+          class="w-full flex flex-col transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pb-12"
         >
-          <div class="relative w-full h-full" id="feed-details-container">
+          <div id="list-container" class="flex flex-col gap-4">
             {
-              sortedArticles.map((entry, index) => (
-                <div
+              sortedArticles.map((entry) => (
+                <article
                   data-category={entry.data.category}
                   data-subcategory={entry.data.subcategory}
-                  class="post-detail relative w-full flex-col glass-panel rounded-[2.5rem] p-6 md:p-10 mb-12 reveal-up transition-all duration-500"
+                  class="article-list-item group relative glass-panel rounded-[1.75rem] p-6 sm:p-8 transition-all duration-400 hover:-translate-y-1 hover:shadow-lg reveal-up"
                 >
-                  <div class="mb-8">
-                    <div class="flex items-center gap-2 mb-4 text-text-color opacity-60 text-[12px] font-bold uppercase tracking-widest font-sans">
-                      <span class="text-accent-color max-w-max">{entry.data.category}</span>
-                      <span class="w-[3px] h-[3px] rounded-full bg-border-color" />
-                      <time class="tabular-nums">
-                        {entry.data.date
-                          .toLocaleDateString("ko-KR", {
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                          })
-                          .replace(/\./g, "-")
-                          .replace(/ /g, "")
-                          .slice(0, -1)}
-                      </time>
-                    </div>
-                    <h2 class="text-3xl md:text-5xl font-serif font-bold tracking-tighter text-text-color leading-[1.2] mb-5 break-keep hover:text-accent-color transition-colors">
-                      <a href={`/articles/${entry.id}`}>{entry.data.title}</a>
-                    </h2>
-                    {entry.data.imageUrl && (
-                      <div
-                        class="w-full aspect-[21/9] md:aspect-[16/9] rounded-[1rem] overflow-hidden bg-black/5 dark:bg-white/5 mb-8 relative group cursor-pointer"
-                        onclick={`window.location.href='/articles/${entry.id}'`}
-                      >
-                        <img
-                          src={resolveImageUrl(entry.data.imageUrl)}
-                          alt={entry.data.title}
-                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-out"
-                          loading="lazy"
-                        />
+                  <a href={`/articles/${entry.id}`} class="absolute inset-0 z-10" aria-label={entry.data.title} />
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="min-w-0 flex-grow space-y-2">
+                      <div class="flex items-center gap-2 text-[11px] font-sans font-bold uppercase tracking-widest text-text-color opacity-60">
+                        <span class="text-accent-color font-bold">{entry.data.category}</span>
+                        <span class="w-[3px] h-[3px] rounded-full bg-border-color" />
+                        <time class="tabular-nums">
+                          {entry.data.date
+                            .toLocaleDateString("ko-KR", {
+                              year: "numeric",
+                              month: "2-digit",
+                              day: "2-digit",
+                            })
+                            .replace(/\./g, "-")
+                            .replace(/ /g, "")
+                            .slice(0, -1)}
+                        </time>
+                        {entry.data.subcategory && (
+                          <>
+                            <span class="w-[3px] h-[3px] rounded-full bg-border-color" />
+                            <span class="opacity-75 lowercase tracking-normal font-mono">{entry.data.subcategory}</span>
+                          </>
+                        )}
                       </div>
-                    )}
-                  </div>
-
-                  <div class="mb-6 space-y-4">
-                    <h3 class="text-lg md:text-xl font-sans font-medium text-text-color leading-[1.65] tracking-tight break-keep opacity-90">
-                      {entry.data.description}
-                    </h3>
-                    <div class="relative">
-                      <p class="text-text-color text-sm leading-[1.8] tracking-tight break-keep line-clamp-4 font-sans opacity-70">
-                        {entry.body ? getSnippet(entry.body) : ""}
+                      <h2 class="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-text-color group-hover:text-accent-color transition-colors duration-300 leading-[1.25] break-keep">
+                        <span>{entry.data.title}</span>
+                      </h2>
+                      <p class="text-sm sm:text-[15px] font-sans text-text-color opacity-70 leading-relaxed break-keep line-clamp-2">
+                        {entry.data.description}
                       </p>
                     </div>
-                  </div>
-
-                  <div class="mt-8 flex justify-end">
-                    <a
-                      href={`/articles/${entry.id}`}
-                      class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-border-color/20 dark:border-white/20 bg-transparent hover:bg-text-color hover:text-bg-color hover:border-transparent text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-text-color transition-colors duration-400 group"
-                    >
-                      Read Article
-                      <span class="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
+                    <div class="shrink-0 flex items-center gap-2 text-text-color opacity-40 group-hover:opacity-100 group-hover:text-accent-color transition-all duration-300 self-end sm:self-center mt-2 sm:mt-0">
+                      <span class="hidden sm:inline text-[10px] font-sans font-bold uppercase tracking-widest">Read</span>
+                      <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform duration-300">
                         arrow_forward
                       </span>
-                    </a>
+                    </div>
                   </div>
-                </div>
+                </article>
               ))
             }
           </div>
@@ -247,7 +208,7 @@ const getSnippet = (body: string) => {
         >
           <div
             id="article-grid-container"
-            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-x-8 gap-y-12 h-auto w-full"
+            class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 h-auto w-full"
           >
             {
               sortedArticles.map((article) => (
@@ -315,19 +276,21 @@ const getSnippet = (body: string) => {
           .forEach((el) => articleRevealObserver?.observe(el));
 
         // View Toggle Logic
-        const btnFeed = document.getElementById("btn-feed");
+        // View Toggle Logic
+        const btnList = document.getElementById("btn-list");
         const btnGrid = document.getElementById("btn-grid");
         const toggleBg = document.getElementById("toggle-bg");
 
-        const viewFeed = document.getElementById("view-feed");
+        const viewList = document.getElementById("view-list");
         const viewGrid = document.getElementById("view-grid");
 
-        if (btnFeed && btnGrid && toggleBg && viewFeed && viewGrid) {
-          let isFeed = (localStorage.getItem("article-view") || "feed") === "feed";
+        if (btnList && btnGrid && toggleBg && viewList && viewGrid) {
+          const storedView = localStorage.getItem("article-view");
+          let isList = storedView !== "grid"; // 기본값 List
 
           const moveToggle = (btn: HTMLElement) => {
-            toggleBg.style.transform = btn === btnFeed ? "translateX(0)" : "translateX(38px)";
-            [btnFeed, btnGrid].forEach((b) => {
+            toggleBg.style.transform = btn === btnList ? "translateX(0)" : "translateX(38px)";
+            [btnList, btnGrid].forEach((b) => {
               b.classList.remove(
                 "text-[#1e66f5]",
                 "dark:text-[#89b4fa]",
@@ -341,22 +304,22 @@ const getSnippet = (body: string) => {
           };
 
           const applyView = () => {
-            moveToggle(isFeed ? btnFeed : btnGrid);
-            if (isFeed) {
+            moveToggle(isList ? btnList : btnGrid);
+            if (isList) {
               viewGrid.classList.add("hidden", "opacity-0", "translate-y-8", "pointer-events-none");
               viewGrid.classList.remove("flex", "h-auto");
               viewGrid.style.height = "0";
 
-              viewFeed.classList.remove(
+              viewList.classList.remove(
                 "hidden",
                 "opacity-0",
                 "translate-y-8",
                 "pointer-events-none",
               );
-              viewFeed.classList.add("flex", "opacity-100", "translate-y-0");
+              viewList.classList.add("flex", "opacity-100", "translate-y-0");
             } else {
-              viewFeed.classList.add("hidden", "opacity-0", "translate-y-8", "pointer-events-none");
-              viewFeed.classList.remove("flex", "opacity-100", "translate-y-0");
+              viewList.classList.add("hidden", "opacity-0", "translate-y-8", "pointer-events-none");
+              viewList.classList.remove("flex", "opacity-100", "translate-y-0");
 
               viewGrid.classList.remove("hidden", "pointer-events-none");
               viewGrid.style.height = "auto";
@@ -364,36 +327,36 @@ const getSnippet = (body: string) => {
               viewGrid.classList.add("flex", "opacity-100");
               viewGrid.classList.remove("translate-y-8");
             }
-            localStorage.setItem("article-view", isFeed ? "feed" : "grid");
+            localStorage.setItem("article-view", isList ? "list" : "grid");
 
             setTimeout(() => window.dispatchEvent(new Event("resize")), 50); // recalculate highlights
           };
 
           applyView();
-          btnFeed.addEventListener("click", () => {
-            if (!isFeed) {
-              isFeed = true;
+          btnList.addEventListener("click", () => {
+            if (!isList) {
+              isList = true;
               applyView();
             }
           });
           btnGrid.addEventListener("click", () => {
-            if (isFeed) {
-              isFeed = false;
+            if (isList) {
+              isList = false;
               applyView();
             }
           });
 
           // Hover sliding effect for view toggle
-          const toggleBtns = [btnFeed, btnGrid];
+          const toggleBtns = [btnList, btnGrid];
           toggleBtns.forEach((btn) => {
             btn.addEventListener("mouseenter", () => {
-              toggleBg.style.transform = btn === btnFeed ? "translateX(0)" : "translateX(38px)";
-              toggleBg.style.transitionDuration = "400ms"; // slightly faster on hover
+              toggleBg.style.transform = btn === btnList ? "translateX(0)" : "translateX(38px)";
+              toggleBg.style.transitionDuration = "400ms";
             });
 
             btn.addEventListener("mouseleave", () => {
-              toggleBg.style.transform = isFeed ? "translateX(0)" : "translateX(38px)";
-              toggleBg.style.transitionDuration = "500ms"; // restore active transition speed
+              toggleBg.style.transform = isList ? "translateX(0)" : "translateX(38px)";
+              toggleBg.style.transitionDuration = "500ms";
             });
           });
         }
@@ -418,7 +381,7 @@ const getSnippet = (body: string) => {
         const catBtns = document.querySelectorAll(".cat-filter");
         const mobileCatBtns = document.querySelectorAll(".mobile-cat-filter");
         const gridItems = document.querySelectorAll<HTMLElement>(".article-grid-item");
-        const feedItems = document.querySelectorAll<HTMLElement>(".post-detail");
+        const listItems = document.querySelectorAll<HTMLElement>(".article-list-item");
         const articlesPage = document.getElementById("articles-page");
         const articleResults = document.getElementById("article-results");
         const pagination = document.getElementById("article-pagination");
@@ -491,13 +454,13 @@ const getSnippet = (body: string) => {
         };
 
         const applyPagination = () => {
-          const matchingCount = Array.from(feedItems).filter(matchesActiveFilter).length;
+          const matchingCount = Array.from(listItems).filter(matchesActiveFilter).length;
           const totalPages = Math.max(1, Math.ceil(matchingCount / pageSize));
           currentPage = Math.min(Math.max(1, currentPage), totalPages);
           const startIndex = (currentPage - 1) * pageSize;
           const endIndex = startIndex + pageSize;
 
-          [feedItems, gridItems].forEach((items) => {
+          [listItems, gridItems].forEach((items) => {
             let matchingIndex = 0;
             items.forEach((item) => {
               const matches = matchesActiveFilter(item);

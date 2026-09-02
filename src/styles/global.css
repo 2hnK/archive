@@ -437,6 +437,11 @@ h1, h2, h3, h4, h5, h6 {
   color: #e1306c;
 }
 
+/* Email — 블루/액센트 */
+.nav-icon-email:hover {
+  color: var(--accent-color);
+}
+
 /* 다크모드 토글 — 앰버/골드 */
 .nav-icon-theme:hover {
   color: #f59e0b;
@@ -547,54 +552,21 @@ h1, h2, h3, h4, h5, h6 {
 
 /* About archive surfaces */
 .about-profile-card {
-  --profile-lift: 0px;
-  --profile-tilt-x: 0.35deg;
-  --profile-tilt-y: -0.7deg;
-  --profile-tilt-z: -0.45deg;
-  padding: 0.5rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 1.75rem;
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 22px 44px color-mix(in srgb, var(--text-color), transparent 84%), 0 5px 14px color-mix(in srgb, var(--text-color), transparent 92%), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  transform: perspective(900px) translateY(var(--profile-lift)) rotateX(var(--profile-tilt-x)) rotateY(var(--profile-tilt-y)) rotateZ(var(--profile-tilt-z));
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.18s ease-out;
-}
-
-.dark .about-profile-card {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(24, 24, 24, 0.52);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42), 0 5px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-.about-profile-card:hover {
-  --profile-lift: -2px;
-  border-color: color-mix(in srgb, var(--accent-color), transparent 78%);
-  box-shadow: 0 26px 52px color-mix(in srgb, var(--text-color), transparent 82%), 0 7px 18px color-mix(in srgb, var(--accent-color), transparent 93%), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.dark .about-profile-card:hover {
-  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.48), 0 7px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .about-profile-plate {
   position: relative;
   overflow: hidden;
-  border-radius: 1.3rem;
-  background: color-mix(in srgb, var(--text-color), transparent 96%);
+  border-radius: 9999px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .about-profile-image {
-  filter: saturate(0.86) contrast(1.02);
-  transition: filter 0.65s ease;
-}
-
-.about-profile-card:hover .about-profile-image {
-  filter: saturate(0.96) contrast(1.03);
+  filter: saturate(0.92) contrast(1.02);
 }
 
 .about-social-link {
@@ -747,13 +719,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .about-milestone-group:hover {
-  border-bottom-color: color-mix(in srgb, var(--accent-color), transparent 50%);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-color), transparent 98%), transparent 62%);
-}
-
-.about-milestone-group:hover .about-milestone-index {
-  color: var(--accent-color);
-  opacity: 0.62;
+  border-bottom-color: color-mix(in srgb, var(--border-color), transparent 45%);
 }
 
 .about-milestone-group:last-child {
@@ -769,20 +735,19 @@ h1, h2, h3, h4, h5, h6 {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 78%);
-  padding: 1.25rem 0;
-  transition: border-color 0.35s ease, background-color 0.35s ease, transform 0.35s var(--transition-timing-function-artistic);
+  padding: 1.15rem 0.5rem;
+  border-radius: 0.5rem;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 
 .about-milestone-achievement:hover {
-  border-bottom-color: color-mix(in srgb, var(--accent-color), transparent 58%);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-color), transparent 98%), transparent 72%);
-  transform: translateX(2px);
+  border-bottom-color: color-mix(in srgb, var(--accent-color), transparent 55%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-color), transparent 96%), transparent 60%);
 }
 
-.about-milestone-achievement:hover > time,
 .about-milestone-achievement:hover h4 {
   color: var(--accent-color);
-  opacity: 1;
+  transition: color 0.3s ease;
 }
 
 .about-tech-directory {
@@ -796,13 +761,13 @@ h1, h2, h3, h4, h5, h6 {
   flex-direction: column;
   min-height: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 76%);
-  padding: 1.25rem 1.5rem;
+  padding: 1.85rem 1.6rem;
   transition: background-color 0.35s ease;
 }
 
 .about-tech-entry > div:last-child {
   margin-top: auto;
-  padding-top: 1.125rem;
+  padding-top: 1.35rem;
 }
 
 .about-tech-entry:last-child {
@@ -861,7 +826,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .about-credential-item {
   border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 58%);
-  padding: 1.5rem 0;
+  padding: 1.15rem 0.25rem;
   transition: border-color 0.35s ease, background-color 0.35s ease, transform 0.35s var(--transition-timing-function-artistic);
 }
 
@@ -879,15 +844,15 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1.5rem;
-  margin-top: 2rem;
+  gap: 1rem;
+  margin-top: 0.75rem;
 }
 
 .about-credential-logo {
   display: block;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: 0 0 2.75rem;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
   object-fit: contain;
   filter: none;
   opacity: 0.72;
@@ -896,20 +861,20 @@ h1, h2, h3, h4, h5, h6 {
 
 .about-credential-item:hover .about-credential-logo {
   filter: none;
-  opacity: 0.92;
+  opacity: 0.95;
   transform: translateY(-1px);
 }
 
 .about-credential-mark {
   display: inline-flex;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.35rem;
+  height: 1.35rem;
   align-items: center;
   justify-content: center;
   border: 1px solid color-mix(in srgb, var(--border-color), transparent 70%);
   border-radius: 9999px;
   font-family: var(--font-family-mono);
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   opacity: 0.45;
 }
 
@@ -984,7 +949,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .about-credential-item {
-    padding: 1.75rem;
+    padding: 1.25rem 1.5rem;
   }
 
   .about-credential-item:nth-child(odd) {

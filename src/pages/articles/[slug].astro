@@ -5,17 +5,19 @@ import TopicsSidebar from "../../components/TopicsSidebar.astro";
 
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
-  return articles.map((entry) => ({
+  const sorted = articles.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return sorted.map((entry, index) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prev: index + 1 < sorted.length ? sorted[index + 1] : null,
+      next: index - 1 >= 0 ? sorted[index - 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content, headings } = await render(entry);
-
-// Format date
-const formattedDate = entry.data.date.toLocaleDateString("ko-KR");
 
 const currentCat = entry.data.category;
 const currentSub = entry.data.subcategory;
@@ -31,35 +33,30 @@ const formatProjectTitle = (slug: string) =>
 
 <BaseLayout title={`${entry.data.title} | DEVARCHIVE`} description={entry.data.description}>
   <main class="pt-32 pb-24">
-    <!-- Top Bar: Title & Metadata (Moved outside grid to align sidebars with card) -->
-    <div
-      class="max-w-[900px] mx-auto w-full px-4 sm:px-6 md:px-8 mb-10 border-b border-border-color pb-6"
+    <!-- Top Bar: Clean Minimal Header (No separator line) -->
+    <header
+      class="max-w-[900px] mx-auto w-full px-4 sm:px-6 md:px-8 mb-8 reveal-up"
     >
-      <div class="flex items-center gap-2 mb-2">
+      <div class="flex items-center gap-1.5 mb-2.5">
         <a
           href="/articles"
-          class="flex items-center justify-center w-6 h-6 rounded-full hover:bg-black/10 dark:hover:bg-white/20 transition-colors text-text-color"
-          title="목록으로 돌아가기"
+          class="inline-flex items-center gap-1 text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-text-color opacity-50 hover:opacity-100 hover:text-accent-color transition-all"
         >
           <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+          Articles
         </a>
-        <span class="text-[10px] uppercase tracking-[0.25em] font-bold text-text-color opacity-60">
-          ARTICLES
-        </span>
       </div>
 
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 w-full">
         <h1
-          class="text-4xl md:text-5xl font-serif font-bold tracking-tighter text-text-color break-keep leading-[1.2]"
+          class="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-text-color break-keep leading-[1.2]"
         >
           {entry.data.title}
         </h1>
 
         <div
-          class="flex items-center justify-end gap-2 text-text-color opacity-70 text-[12px] font-sans shrink-0 mb-1 lg:mb-0 uppercase tracking-widest font-bold"
+          class="flex items-center justify-start md:justify-end gap-2 text-text-color opacity-60 text-[11px] font-sans shrink-0 mb-1 uppercase tracking-widest font-bold"
         >
-          <span class="text-text-color">DevArchive</span>
-          <span class="w-[3px] h-[3px] rounded-full bg-border-color"></span>
           <time datetime={entry.data.date.toISOString()} class="tabular-nums">
             {
               entry.data.date
@@ -73,13 +70,13 @@ const formatProjectTitle = (slug: string) =>
                 .slice(0, -1)
             }
           </time>
-          <span class="w-[3px] h-[3px] rounded-full bg-border-color"></span>
-          <span class="text-accent-color">
+          <span class="w-[3px] h-[3px] rounded-full bg-border-color/60"></span>
+          <span class="text-accent-color font-semibold">
             {entry.data.category}
           </span>
         </div>
       </div>
-    </div>
+    </header>
 
     <div
       class="mx-auto w-full max-w-[1700px] grid grid-cols-1 xl:grid-cols-[1fr_minmax(0,900px)_1fr] gap-x-8 gap-y-16 relative px-4 sm:px-6 md:px-8 xl:px-4"
@@ -115,14 +112,15 @@ const formatProjectTitle = (slug: string) =>
 
           <!-- MOBILE TOC (Visible only below XL) -->
           <div
-            class="block xl:hidden mb-12 bg-black/5 dark:bg-white/5 p-5 md:p-6 rounded-2xl reveal-up stagger-1"
+            class="block xl:hidden mb-12 bg-black/[0.03] dark:bg-white/[0.03] border border-border-color/10 p-5 md:p-6 rounded-2xl reveal-up stagger-1"
           >
-            <h3
-              class="text-[12px] font-bold tracking-[0.2em] uppercase text-apple-textMuted dark:text-apple-darkTextMuted mb-4"
-            >
-              INDEX
-            </h3>
-            <div class="flex flex-col gap-2 relative">
+            <div class="flex items-center gap-2 mb-4 text-text-color opacity-60">
+              <span class="material-symbols-outlined text-[16px]">toc</span>
+              <h3 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
+                INDEX
+              </h3>
+            </div>
+            <div class="flex flex-col pl-3 py-0.5">
               {
                 headings.length > 0 ? (
                   headings
@@ -130,19 +128,20 @@ const formatProjectTitle = (slug: string) =>
                     .map((heading) => (
                       <a
                         href={`#${heading.slug}`}
-                        class="toc-item-mobile text-apple-textMuted dark:text-apple-darkTextMuted font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300"
+                        class={`toc-item-mobile py-1 text-text-color transition-colors duration-200 block hover:text-accent-color ${
+                          heading.depth === 2
+                            ? "text-[13.5px] font-bold opacity-85 mt-1"
+                            : "text-[12.5px] font-medium opacity-60 pl-3"
+                        }`}
                         data-slug={heading.slug}
                       >
-                        <span
-                          class="text-[14px]"
-                          style={`padding-left: ${(heading.depth - 1) * 12}px`}
-                        >
+                        <span class="line-clamp-2 leading-snug">
                           {heading.text}
                         </span>
                       </a>
                     ))
                 ) : (
-                  <div class="text-[13px] text-apple-textMuted dark:text-apple-darkTextMuted opacity-60">
+                  <div class="text-[13px] text-text-color opacity-50">
                     There is no index.
                   </div>
                 )
@@ -157,24 +156,24 @@ const formatProjectTitle = (slug: string) =>
 
           {
             relatedProjects.length > 0 && (
-              <section class="mt-16 border-t border-text-color/10 pt-8" aria-labelledby="related-projects-title">
+              <section class="mt-14 pt-8 border-t border-border-color/10" aria-labelledby="related-projects-title">
                 <h2
                   id="related-projects-title"
-                  class="mb-5 font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-text-color opacity-45"
+                  class="mb-4 font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-text-color opacity-40"
                 >
                   Related Project
                 </h2>
-                <div class="divide-y divide-text-color/10 border-y border-text-color/10">
+                <div class="flex flex-col gap-2">
                   {relatedProjects.map((projectSlug) => (
                     <a
                       href={`/project/${projectSlug}`}
-                      class="group flex items-center justify-between gap-6 py-5 font-sans text-text-color transition-colors hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-color"
+                      class="group flex items-center justify-between gap-4 py-2.5 font-sans text-text-color transition-colors hover:text-accent-color"
                     >
-                      <span class="font-serif text-2xl font-bold tracking-tight">
+                      <span class="font-serif text-lg font-bold tracking-tight">
                         {formatProjectTitle(projectSlug)}
                       </span>
                       <span
-                        class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
+                        class="material-symbols-outlined text-[16px] opacity-50 group-hover:opacity-100 transition-all group-hover:translate-x-1"
                         aria-hidden="true"
                       >
                         arrow_forward
@@ -185,6 +184,76 @@ const formatProjectTitle = (slug: string) =>
               </section>
             )
           }
+
+          <!-- Previous / Next Article Navigation (Always Single Row) -->
+          <nav
+            class="mt-14 pt-8 border-t border-border-color/10"
+            aria-label="이전 및 다음 아티클"
+          >
+            <div class="grid grid-cols-2 gap-4 sm:gap-8 items-start">
+              <!-- Left: Previous Article -->
+              <div class="flex flex-col items-start min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.15em] opacity-40 mb-1">
+                  ← Previous
+                </span>
+                {prev ? (
+                  <a href={`/articles/${prev.id}`} class="group flex flex-col items-start min-w-0 w-full">
+                    <span class="text-[13px] sm:text-[15px] font-medium text-text-color group-hover:text-accent-color transition-colors line-clamp-1 break-keep">
+                      {prev.data.title}
+                    </span>
+                  </a>
+                ) : (
+                  <span class="text-[12px] sm:text-[13px] font-sans opacity-30 italic">
+                    이전 글이 없습니다
+                  </span>
+                )}
+              </div>
+
+              <!-- Right: Next Article -->
+              <div class="flex flex-col items-end text-right min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.15em] opacity-40 mb-1">
+                  Next →
+                </span>
+                {next ? (
+                  <a href={`/articles/${next.id}`} class="group flex flex-col items-end min-w-0 w-full">
+                    <span class="text-[13px] sm:text-[15px] font-medium text-text-color group-hover:text-accent-color transition-colors line-clamp-1 break-keep">
+                      {next.data.title}
+                    </span>
+                  </a>
+                ) : (
+                  <span class="text-[12px] sm:text-[13px] font-sans opacity-30 italic">
+                    다음 글이 없습니다
+                  </span>
+                )}
+              </div>
+            </div>
+          </nav>
+
+          <!-- Comments Section -->
+          <section class="mt-14 pt-8 border-t border-border-color/10" aria-label="댓글">
+            <h2 class="text-[11px] font-sans font-bold uppercase tracking-[0.2em] opacity-40 mb-6">
+              Comments
+            </h2>
+            <div class="giscus-container min-h-[140px]">
+              <script
+                is:inline
+                src="https://giscus.app/client.js"
+                data-repo="2hnK/archive"
+                data-repo-id="R_kgDORrQaPw"
+                data-category="General"
+                data-category-id="DIC_kwDORrQaP84C1jKk"
+                data-mapping="pathname"
+                data-strict="0"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="preferred_color_scheme"
+                data-lang="ko"
+                crossorigin="anonymous"
+                async
+              ></script>
+            </div>
+          </section>
         </article>
       </div>
 
@@ -193,17 +262,20 @@ const formatProjectTitle = (slug: string) =>
         <aside
           class="sidebar-sticky w-full max-w-[280px] mr-auto hide-scrollbar reveal-up stagger-2"
         >
-          <div class="flex flex-col pl-4 gap-2">
-            <h3
-              class="text-[12px] font-bold tracking-[0.2em] uppercase text-text-color opacity-60 mb-2"
-            >
-              INDEX
-            </h3>
-            <div class="relative flex flex-col gap-0 pb-2" id="toc-container">
-              <!-- Sliding Background Pill (No Dots) -->
+          <div class="flex flex-col pl-2 gap-2">
+            <!-- Header with TOC Icon -->
+            <div class="flex items-center gap-1.5 text-text-color opacity-60 mb-2 px-2">
+              <span class="material-symbols-outlined text-[15px]">toc</span>
+              <h3 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
+                INDEX
+              </h3>
+            </div>
+
+            <nav id="toc-container" class="relative flex flex-col ml-2 py-1 pl-1" aria-label="문서 목차">
+              <!-- Sliding Glass Highlight Pill -->
               <div
                 id="toc-highlight"
-                class="absolute left-0 w-full rounded-[1.2rem] custom-glass-highlight z-20 pointer-events-none opacity-0 transition-all duration-400 ease-[cubic-bezier(0.25,1,0.5,1)]"
+                class="absolute left-1 w-[calc(100%-8px)] rounded-[1.2rem] custom-glass-highlight z-0 pointer-events-none opacity-0 transition-all duration-400 ease-[cubic-bezier(0.25,1,0.5,1)] border border-white/20 dark:border-white/10 shadow-sm"
               >
               </div>
 
@@ -214,28 +286,42 @@ const formatProjectTitle = (slug: string) =>
                     .map((heading) => (
                       <a
                         href={`#${heading.slug}`}
-                        class="toc-item relative z-10 w-full flex items-center py-[4.5px] pr-2 cursor-pointer text-text-color opacity-70 font-sans transition-colors duration-300"
+                        class={`toc-item group relative z-10 flex items-start py-2 px-3 rounded-[1.1rem] transition-all duration-300 ${
+                          heading.depth === 2
+                            ? "text-[13px] font-bold text-text-color opacity-75 hover:opacity-100"
+                            : "text-[12px] font-medium text-text-color opacity-55 hover:opacity-90 pl-6"
+                        }`}
                         data-slug={heading.slug}
+                        data-depth={heading.depth}
                       >
-                        <span
-                          class="text-[12.5px] line-clamp-1"
-                          style={`padding-left: ${(heading.depth - 1) * 14 + 8}px`}
-                        >
+                        <span class="line-clamp-2 leading-snug break-keep">
                           {heading.text}
                         </span>
                       </a>
                     ))
                 ) : (
-                  <div class="py-2 text-[12px] font-medium text-text-color opacity-50">
+                  <div class="py-2 pl-3 text-[12px] font-medium text-text-color opacity-50">
                     There is no index.
                   </div>
                 )
               }
-            </div>
+            </nav>
           </div>
         </aside>
       </div>
     </div>
+
+    <!-- Floating Glassmorphic Back to Top Button -->
+    <button
+      id="back-to-top-btn"
+      type="button"
+      class="fixed bottom-8 right-8 z-40 w-11 h-11 flex items-center justify-center rounded-full glass-panel custom-glass-highlight border border-white/30 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.18)] opacity-0 translate-y-4 pointer-events-none transition-all duration-300 hover:scale-110 hover:border-accent-color text-text-color group cursor-pointer"
+      aria-label="최상단으로 이동"
+    >
+      <span class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:-translate-y-0.5">
+        arrow_upward
+      </span>
+    </button>
   </main>
 
   <script>
@@ -258,57 +344,60 @@ const formatProjectTitle = (slug: string) =>
 
       document.querySelectorAll(".reveal-up").forEach((el) => slugRevealObserver.observe(el));
 
-      // TOC Sliding Highlight & ScrollSpy
+      // TOC Sliding Glass Highlight & ScrollSpy
       const tocContainer = document.getElementById("toc-container");
       const tocHighlight = document.getElementById("toc-highlight");
-      const tocItems = document.querySelectorAll(".toc-item");
+      const tocItems = document.querySelectorAll<HTMLElement>(".toc-item");
+      const backToTopBtn = document.getElementById("back-to-top-btn");
+
+      const scrollToTop = () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      backToTopBtn?.addEventListener("click", scrollToTop);
 
       if (tocContainer && tocHighlight && tocItems.length > 0) {
-        let activeTocItem: Element | null = null;
+        let activeTocItem: HTMLElement | null = null;
         let isHovering = false;
-        const targetTocHeight = 32; // Fixed height
 
-        const moveToc = (el: HTMLElement) => {
-          const topOffset = el.offsetTop + (el.offsetHeight - targetTocHeight) / 2;
-          tocHighlight.style.height = `${targetTocHeight}px`;
-          tocHighlight.style.transform = `translateY(${topOffset}px)`;
+        const moveHighlight = (item: HTMLElement) => {
+          const top = item.offsetTop;
+          const height = item.offsetHeight;
+          tocHighlight.style.top = `${top}px`;
+          tocHighlight.style.height = `${height}px`;
           tocHighlight.style.opacity = "1";
 
-          tocItems.forEach((item) => {
-            item.classList.remove("text-blue-600", "dark:text-blue-400", "font-bold");
-            item.classList.add(
-              "text-apple-textMuted",
-              "dark:text-apple-darkTextMuted",
-              "font-medium",
-            );
+          tocItems.forEach((el) => {
+            const depth = el.dataset.depth;
+            el.classList.remove("text-accent-color", "opacity-100");
+            if (depth === "2") {
+              el.classList.add("opacity-75");
+            } else {
+              el.classList.add("opacity-55");
+            }
           });
 
-          el.classList.remove(
-            "text-apple-textMuted",
-            "dark:text-apple-darkTextMuted",
-            "font-medium",
-          );
-          el.classList.add("text-blue-600", "dark:text-blue-400", "font-bold");
+          item.classList.remove("opacity-75", "opacity-55");
+          item.classList.add("text-accent-color", "opacity-100");
         };
 
-        // Hover Effect
+        // Hover Effect on TOC
         tocItems.forEach((item) => {
           item.addEventListener("mouseenter", () => {
             isHovering = true;
-            moveToc(item as HTMLElement);
+            moveHighlight(item);
           });
         });
 
         tocContainer.addEventListener("mouseleave", () => {
           isHovering = false;
           if (activeTocItem) {
-            moveToc(activeTocItem as HTMLElement);
+            moveHighlight(activeTocItem);
           } else {
             tocHighlight.style.opacity = "0";
           }
         });
 
-        // Click & Scrolling Highlights
+        // Click smooth scroll
         tocItems.forEach((item) => {
           item.addEventListener("click", (e) => {
             e.preventDefault();
@@ -325,22 +414,22 @@ const formatProjectTitle = (slug: string) =>
                 top: offsetPosition,
                 behavior: "smooth",
               });
+              activeTocItem = item;
+              moveHighlight(item);
             }
-
-            activeTocItem = item;
-            moveToc(item as HTMLElement);
           });
         });
 
-        // ScrollSpy
-        const headings = Array.from(document.querySelectorAll(".prose h1, .prose h2, .prose h3"));
+        // ScrollSpy & Floating Top Button Visibility
+        const headingElements = Array.from(
+          document.querySelectorAll<HTMLElement>(".prose h1, .prose h2, .prose h3")
+        );
         let headingOffsets: { id: string; offsetTop: number }[] = [];
 
-        // Calculate offsets on load and resize
         const calculateOffsets = () => {
-          headingOffsets = headings.map((h) => ({
+          headingOffsets = headingElements.map((h) => ({
             id: h.id,
-            offsetTop: (h as HTMLElement).offsetTop,
+            offsetTop: h.offsetTop,
           }));
         };
 
@@ -348,7 +437,20 @@ const formatProjectTitle = (slug: string) =>
         window.addEventListener("resize", calculateOffsets);
 
         const onScroll = () => {
-          const scrollPos = window.scrollY + 120; // fixed header offset margin
+          const scrollY = window.scrollY;
+
+          // Toggle Floating Top Button
+          if (backToTopBtn) {
+            if (scrollY > 300) {
+              backToTopBtn.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
+              backToTopBtn.classList.add("opacity-100", "translate-y-0", "pointer-events-auto");
+            } else {
+              backToTopBtn.classList.add("opacity-0", "translate-y-4", "pointer-events-none");
+              backToTopBtn.classList.remove("opacity-100", "translate-y-0", "pointer-events-auto");
+            }
+          }
+
+          const scrollPos = scrollY + 130;
           let currentId: string | null = null;
 
           for (let i = headingOffsets.length - 1; i >= 0; i--) {
@@ -359,23 +461,18 @@ const formatProjectTitle = (slug: string) =>
           }
 
           if (currentId) {
-            const activeEl = document.querySelector(`.toc-item[data-slug="${currentId}"]`);
+            const activeEl = document.querySelector<HTMLElement>(`.toc-item[data-slug="${currentId}"]`);
             if (activeEl && activeEl !== activeTocItem) {
               activeTocItem = activeEl;
-              if (!isHovering) moveToc(activeEl as HTMLElement);
+              if (!isHovering) moveHighlight(activeEl);
             }
-          } else {
-            // If we are above any heading (at the top), highlight the first one
-            const firstEl = tocItems[0];
-            if (firstEl && firstEl !== activeTocItem) {
-              activeTocItem = firstEl;
-              if (!isHovering) moveToc(firstEl as HTMLElement);
-            }
+          } else if (tocItems.length > 0 && !activeTocItem) {
+            activeTocItem = tocItems[0];
+            if (!isHovering) moveHighlight(tocItems[0]);
           }
         };
 
         window.addEventListener("scroll", onScroll, { passive: true });
-        // Trigger once to set initial state
         setTimeout(onScroll, 100);
       }
 
@@ -399,6 +496,20 @@ const formatProjectTitle = (slug: string) =>
           setTimeout(() => (copyBtn.textContent = "Copy"), 2000);
         });
         wrapper.appendChild(copyBtn);
+      });
+
+      // Realtime Giscus Theme Sync on Theme Toggle
+      const updateGiscusTheme = () => {
+        const iframe = document.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+        if (!iframe) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        iframe.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: isDark ? "dark" : "light" } } },
+          "https://giscus.app"
+        );
+      };
+      document.getElementById("theme-toggle")?.addEventListener("click", () => {
+        setTimeout(updateGiscusTheme, 80);
       });
     });
   </script>

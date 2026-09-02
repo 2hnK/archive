@@ -21,7 +21,7 @@ export default function AnimatedContent({
   delay = 0,
 }: AnimatedContentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(rootRef, { once: true, amount: 0.12, margin: "0px 0px -8% 0px" });
+  const isInView = useInView(rootRef, { once: true, amount: "some", margin: "100px 0px 100px 0px" });
   const shouldReduceMotion = useReducedMotion();
   const signedDistance = reverse ? -distance : distance;
   const initialTransform = direction === "horizontal" ? { x: signedDistance, y: 0 } : { x: 0, y: signedDistance };
