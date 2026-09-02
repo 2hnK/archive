@@ -13,12 +13,10 @@ timestamp: "2026-07-21T00:00:00+09:00"
 `src/styles/global.css`의 테마 변수 기준:
 
 - Serif: `"Newsreader", "Noto Serif KR", serif`
-- Sans: `"Manrope", "Noto Sans KR", sans-serif`
+- Sans: `"Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Roboto", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`
 - Mono: `"IBM Plex Mono", "Noto Sans KR", monospace`
 
-영문과 한글이 섞인 제목에서는 각 계열의 한글 fallback을 함께 사용해 획의 대비와 본문 밀도가 자연스럽게 이어지도록 한다.
-
-한글 세리프에는 `Noto Serif KR`, 한글 본문과 UI에는 `Noto Sans KR`을 사용한다. 두 글꼴의 중립적인 획과 폭을 활용해 한글·영문 혼용 제목과 긴 기술 설명의 안정적인 리듬을 유지한다. 두 글꼴은 SIL Open Font License를 따르며, 배포 조건은 [Noto Fonts](https://github.com/notofonts/noto-fonts)의 공식 저장소를 기준으로 한다.
+사이트 전체의 브랜드 아이덴티티를 담당하는 최상단 대형 영문 타이틀(`DEVARCHIVE`, `Projects`, `Articles`, 섹션 번호 등)에는 우아한 에디토리얼 세리프(`Newsreader`)를 적용하고, 실제 읽는 모든 한글 텍스트, 아티클/프로젝트 카드 제목, 스펙/기술명, 본문은 또렷하고 현대적인 고해상도 산세리프인 `Pretendard`로 통일하여 가독성과 모던 테크 감성을 극대화한다.
 
 ## Headings
 

@@ -180,7 +180,7 @@ const skillGroups: SkillGroup[] = [
 
               <!-- 2. Name & Role -->
               <div class="pt-6 text-center">
-                <h2 class="text-lg font-serif font-bold tracking-tight text-text-color">김지훈</h2>
+                <h2 class="text-lg font-sans font-bold tracking-tight text-text-color">김지훈</h2>
                 <p class="mt-1 text-[10px] font-mono font-semibold uppercase tracking-[0.16em] opacity-55 text-text-color">Backend Engineer</p>
               </div>
 
@@ -240,7 +240,7 @@ const skillGroups: SkillGroup[] = [
                         {group.year}
                       </time>
                     </div>
-                    <h3 class="mt-4 text-2xl font-serif font-bold leading-tight tracking-tight md:text-3xl">{group.desc}</h3>
+                    <h3 class="mt-4 text-2xl font-sans font-bold leading-tight tracking-tight md:text-3xl">{group.desc}</h3>
 
                     <ol class="about-milestone-achievements mt-6">
                       {group.achievements.map((achievement) => (
@@ -250,7 +250,7 @@ const skillGroups: SkillGroup[] = [
                           </time>
                           <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                              <h4 class="text-lg font-serif font-bold leading-tight tracking-tight md:text-xl">{achievement.desc}</h4>
+                              <h4 class="text-lg font-sans font-bold leading-tight tracking-tight md:text-xl">{achievement.desc}</h4>
                               {achievement.badge && (
                                 <span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-1 font-sans text-[9px] font-bold leading-none text-amber-700 dark:text-amber-400">
                                   <span class="material-symbols-outlined award-icon leading-none">emoji_events</span>
@@ -281,7 +281,7 @@ const skillGroups: SkillGroup[] = [
               {skillGroups.map((group) => (
                 <article class="about-tech-entry group">
                   <div class="flex items-start justify-between gap-5">
-                    <h3 class="text-2xl font-serif font-bold tracking-tight">{group.name}</h3>
+                    <h3 class="text-2xl font-sans font-bold tracking-tight">{group.name}</h3>
                     <span class="h-px w-8 bg-border-color opacity-20 transition-all duration-300 group-hover:w-12 group-hover:bg-accent-color group-hover:opacity-70" aria-hidden="true"></span>
                   </div>
                   <p class="mt-2 text-[9px] font-sans font-semibold uppercase tracking-[0.15em] opacity-40">{group.description}</p>
@@ -324,7 +324,7 @@ const skillGroups: SkillGroup[] = [
                   </div>
                   <div class="about-credential-heading">
                     <div class="min-w-0">
-                      <h3 class="text-lg font-serif font-bold leading-tight tracking-tight transition-colors duration-300 group-hover:text-accent-color md:text-xl">{certification.item}</h3>
+                      <h3 class="text-lg font-sans font-bold leading-tight tracking-tight transition-colors duration-300 group-hover:text-accent-color md:text-xl">{certification.item}</h3>
                       <p class="mt-1 font-sans text-[11px] tracking-wide opacity-50">{certification.desc}</p>
                     </div>
                     <img src={certification.logo.src} alt="" width="32" height="32" loading="lazy" decoding="async" class="about-credential-logo" />

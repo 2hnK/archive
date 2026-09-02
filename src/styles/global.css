@@ -18,13 +18,13 @@
   --color-artistic-darkAccent: #89b4fa;
   --color-artistic-darkBorder: #f4f0db;
 
-  /* Fonts */
+  /* Fonts (Balanced Editorial: Newsreader Serif Headings + Pretendard Body) */
   --font-serif: "Newsreader", "Noto Serif KR", serif;
-  --font-sans: "Manrope", "Noto Sans KR", sans-serif;
-  --font-mono: "IBM Plex Mono", "Noto Sans KR", monospace;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Roboto", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, "Cascadia Code", monospace;
   --font-family-serif: "Newsreader", "Noto Serif KR", serif;
-  --font-family-sans: "Manrope", "Noto Sans KR", sans-serif;
-  --font-family-mono: "IBM Plex Mono", "Noto Sans KR", monospace;
+  --font-family-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Roboto", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-family-mono: var(--font-mono);
 
   /* Radii for minimal looks - completely sharp or perfectly round */
   --radius-DEFAULT: 0px;
