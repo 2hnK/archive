@@ -474,7 +474,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 400; /* 본문 가독성 안정화 */
   line-height: 1.8;
   letter-spacing: -0.01em; /* 자간 조정 */
-  opacity: 0.9; /* 눈의 피로도를 덜어주는 명도 대비 조율 */
+  opacity: 1; /* 서브픽셀 렌더링 및 또렷한 텍스트 선명도 유지 */
 }
 
 .prose p {
@@ -504,7 +504,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .prose h1, .prose h2, .prose h3, .prose h4 {
-  font-family: var(--font-family-serif);
+  font-family: var(--font-family-sans);
   font-weight: 700;
   color: var(--text-color);
   opacity: 1;
@@ -696,187 +696,9 @@ h1, h2, h3, h4, h5, h6 {
   font-size: clamp(1.8rem, 2.7vw, 2.2rem);
 }
 
-.about-milestone-ledger {
-  border-top: 0;
-}
 
-.about-milestone-group {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 1.25rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 55%);
-  padding: 2rem 0;
-  transition: border-color 0.35s ease, background-color 0.35s ease;
-}
 
-.about-milestone-index {
-  font-family: var(--font-family-serif);
-  font-size: 2.4rem;
-  font-weight: 800;
-  letter-spacing: -0.07em;
-  line-height: 1;
-  opacity: 0.1;
-}
 
-.about-milestone-group:hover {
-  border-bottom-color: color-mix(in srgb, var(--border-color), transparent 45%);
-}
-
-.about-milestone-group:last-child {
-  border-bottom: 0;
-}
-
-.about-milestone-achievements {
-  border-top: 1px solid color-mix(in srgb, var(--border-color), transparent 72%);
-}
-
-.about-milestone-achievement {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 78%);
-  padding: 1.15rem 0.5rem;
-  border-radius: 0.5rem;
-  transition: border-color 0.3s ease, background-color 0.3s ease;
-}
-
-.about-milestone-achievement:hover {
-  border-bottom-color: color-mix(in srgb, var(--accent-color), transparent 55%);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-color), transparent 96%), transparent 60%);
-}
-
-.about-milestone-achievement:hover h4 {
-  color: var(--accent-color);
-  transition: color 0.3s ease;
-}
-
-.about-tech-directory {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-.about-tech-entry {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 76%);
-  padding: 1.85rem 1.6rem;
-  transition: background-color 0.35s ease;
-}
-
-.about-tech-entry > div:last-child {
-  margin-top: auto;
-  padding-top: 1.35rem;
-}
-
-.about-tech-entry:last-child {
-  border-bottom: 0;
-}
-
-.about-tech-entry:hover {
-  background: color-mix(in srgb, var(--accent-color), transparent 96%);
-}
-
-.about-skill-icon,
-.about-skill-icon-mask {
-  display: block;
-  width: 1.15rem;
-  height: 1.15rem;
-  flex: 0 0 1.15rem;
-  color: var(--skill-color, var(--text-color));
-  opacity: 0.88;
-  transition: color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-}
-
-.about-skill-icon {
-  fill: currentColor;
-}
-
-.about-skill-icon-mask {
-  background: currentColor;
-  mask: var(--skill-icon) center / contain no-repeat;
-  -webkit-mask: var(--skill-icon) center / contain no-repeat;
-}
-
-.dark .about-skill-icon,
-.dark .about-skill-icon-mask {
-  color: var(--skill-color-dark, var(--skill-color, var(--text-color)));
-}
-
-.tech-skill-item {
-  transition: color 0.3s ease, transform 0.3s var(--transition-timing-function-artistic);
-}
-
-.tech-skill-item:hover {
-  transform: translateX(2px);
-}
-
-.about-tech-entry:hover .about-skill-icon,
-.about-tech-entry:hover .about-skill-icon-mask {
-  opacity: 1;
-  transform: scale(1.04);
-}
-
-.about-credential-register {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-top: 0;
-}
-
-.about-credential-item {
-  border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 58%);
-  padding: 1.15rem 0.25rem;
-  transition: border-color 0.35s ease, background-color 0.35s ease, transform 0.35s var(--transition-timing-function-artistic);
-}
-
-.about-credential-item:hover {
-  border-bottom-color: color-mix(in srgb, var(--accent-color), transparent 35%);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent-color), transparent 98%));
-  transform: translateY(-2px);
-}
-
-.about-credential-item:last-child {
-  border-bottom: 0;
-}
-
-.about-credential-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.75rem;
-}
-
-.about-credential-logo {
-  display: block;
-  width: 2rem;
-  height: 2rem;
-  flex: 0 0 2rem;
-  object-fit: contain;
-  filter: none;
-  opacity: 0.72;
-  transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s var(--transition-timing-function-artistic);
-}
-
-.about-credential-item:hover .about-credential-logo {
-  filter: none;
-  opacity: 0.95;
-  transform: translateY(-1px);
-}
-
-.about-credential-mark {
-  display: inline-flex;
-  width: 1.35rem;
-  height: 1.35rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--border-color), transparent 70%);
-  border-radius: 9999px;
-  font-family: var(--font-family-mono);
-  font-size: 0.6rem;
-  opacity: 0.45;
-}
 
 @media (max-width: 767px) {
   .about-section-layout {
@@ -920,79 +742,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-@media (min-width: 768px) {
-  .about-milestone-group {
-    grid-template-columns: 58px minmax(0, 1fr);
-    gap: 1.75rem;
-    padding: 2.5rem 0;
-  }
-
-  .about-milestone-achievement {
-    grid-template-columns: 132px minmax(0, 1fr);
-    gap: 1rem;
-  }
-
-  .about-tech-directory {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .about-tech-entry:nth-child(odd) {
-    border-right: 1px solid color-mix(in srgb, var(--border-color), transparent 76%);
-  }
-
-  .about-tech-entry:nth-last-child(-n + 2) {
-    border-bottom: 0;
-  }
-
-  .about-credential-register {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .about-credential-item {
-    padding: 1.25rem 1.5rem;
-  }
-
-  .about-credential-item:nth-child(odd) {
-    border-right: 1px solid color-mix(in srgb, var(--border-color), transparent 72%);
-  }
-
-  .about-credential-item:nth-last-child(-n + 2) {
-    border-bottom: 0;
-  }
-}
-
-@media (min-width: 1024px) {
-  .about-section-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 3.5rem;
-  }
-
-  .about-section-rail {
-    position: sticky;
-    top: 8.5rem;
-  }
-
-  .about-tech-directory {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .about-tech-entry:nth-child(odd) {
-    border-right: 0;
-  }
-
-  .about-tech-entry:not(:nth-child(3n)) {
-    border-right: 1px solid color-mix(in srgb, var(--border-color), transparent 76%);
-  }
-
-  .about-tech-entry:nth-child(-n + 3) {
-    border-bottom: 1px solid color-mix(in srgb, var(--border-color), transparent 76%);
-  }
-
-  .about-tech-entry:nth-child(n + 4) {
-    border-bottom: 0;
-  }
-}
-
 /* Scroll Animations */
 .reveal-up {
   opacity: 0;
@@ -1027,12 +776,7 @@ h1, h2, h3, h4, h5, h6 {
 
   .about-profile-card,
   .about-profile-image,
-  .about-social-link,
-  .about-milestone-group,
-  .about-milestone-achievement,
-  .about-tech-entry,
-  .tech-skill-item,
-  .about-credential-item {
+  .about-social-link {
     transition: none;
   }
 

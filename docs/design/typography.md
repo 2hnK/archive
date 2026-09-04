@@ -20,7 +20,7 @@ timestamp: "2026-07-21T00:00:00+09:00"
 
 ## Headings
 
-전역 `h1`-`h6`는 세리프, `font-weight: 700`, `line-height: 1.1`, `letter-spacing: -0.02em`을 기본으로 한다.
+전역 `h1`-`h6`는 세리프, `font-weight: 700`, `line-height: 1.1`, `letter-spacing: -0.02em`을 기본으로 한다. 단, `.prose` 마크다운 본문 내부의 소제목(`h1`-`h4`)은 기술 문서의 가독성과 정보 전달력을 위해 본문과 동일한 고해상도 산세리프(`Pretendard`) 볼드를 사용한다.
 
 페이지 히어로는 `font-black`, `tracking-tighter`, `uppercase`, 큰 viewport 기반 크기를 자주 사용한다. 단, 작은 패널 내부에는 hero급 크기를 사용하지 않는다.
 
@@ -30,9 +30,9 @@ About 인사말은 프로필과 함께 있는 제한된 패널 안에서 한 줄
 
 본문은 산세리프 중심이며, Markdown 본문은 `.prose`가 담당한다.
 
-- 기본 크기: `1rem` 또는 페이지별 `17px`
-- line-height: `1.7`-`1.8`
-- opacity: `0.7`-`0.9` 범위로 보조 텍스트 위계를 만든다.
+- 기본 크기: `1rem` 또는 페이지별 `16px`-`16.5px`
+- line-height: `1.8`
+- 본문 텍스트는 서브픽셀 안티앨리어싱과 선명한 명도 대비를 위해 `opacity: 1`을 유지하며, 메타/보조 텍스트에 `0.4`-`0.7` 범위의 opacity를 적용한다.
 
 ## Metadata And Labels
 

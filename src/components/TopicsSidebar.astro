@@ -32,42 +32,40 @@ const categories = Object.keys(categoryTree).sort();
 const totalArticleCount = allArticles.length;
 
 const getLink = (cat?: string, sub?: string) => {
-  if (sub) return `/articles?cat=${encodeURIComponent(cat!)}&sub=${encodeURIComponent(sub)}`;
-  if (cat) return `/articles?cat=${encodeURIComponent(cat)}`;
-  return `/articles`;
+  if (sub) return `/?cat=${encodeURIComponent(cat!)}&sub=${encodeURIComponent(sub)}`;
+  if (cat) return `/?cat=${encodeURIComponent(cat)}`;
+  return `/`;
 };
 
-const BTN_INACTIVE =
-  "outline-none focus:outline-none border-none ring-0 appearance-none bg-transparent text-text-color opacity-40 hover:opacity-100 transition-opacity duration-300 font-sans font-medium group/btn";
-const BTN_ACTIVE =
-  "active-item outline-none focus:outline-none border-none ring-0 appearance-none bg-transparent text-[#1e66f5] dark:text-[#89b4fa] opacity-100 font-bold transition-colors duration-300 group/btn font-sans";
-
-const getClasses = (isActive: boolean) => (isActive ? BTN_ACTIVE : BTN_INACTIVE);
+const BTN_INACTIVE = "text-text-color opacity-75 hover:opacity-100 font-bold";
+const BTN_ACTIVE = "active-item text-accent-color opacity-100 font-bold";
+const SUB_INACTIVE = "text-text-color opacity-55 hover:opacity-90 font-medium";
 ---
 
 <div class="w-full h-auto flex flex-col pr-2 reveal-up stagger-1">
   <!-- Header with Category Icon -->
-  <div class="flex items-center justify-end gap-1.5 text-text-color opacity-60 mb-2 px-2">
+  <div class="flex items-center justify-end gap-1.5 text-text-color opacity-60 mb-1 px-2">
     <span class="material-symbols-outlined text-[15px]">category</span>
     <h2 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
       TOPICS
     </h2>
   </div>
 
-  <nav class="relative flex flex-col mr-2 py-1 pr-1" id="cat-list-container" aria-label="카테고리 목록">
+  <nav class="relative flex flex-col mr-2 py-1 px-1" id="cat-list-container" aria-label="카테고리 목록">
     <!-- Sliding Glass Highlight Pill -->
     <div
       id="grid-highlight"
-      class="absolute right-1 w-[calc(100%-8px)] rounded-[1.2rem] custom-glass-highlight z-0 pointer-events-none opacity-0 transition-all duration-400 ease-[cubic-bezier(0.25,1,0.5,1)] border border-white/20 dark:border-white/10 shadow-sm"
+      class="absolute left-1 w-[calc(100%-8px)] rounded-[1.2rem] custom-glass-highlight z-0 pointer-events-none opacity-0 transition-all duration-400 ease-[cubic-bezier(0.25,1,0.5,1)] border border-white/20 dark:border-white/10 shadow-sm"
     >
     </div>
 
     <a
-      href="/articles"
+      href="/"
       data-filter="all"
-      class={`cat-filter relative z-10 w-full flex items-center justify-end py-2 px-3 rounded-[1.1rem] transition-all duration-300 cursor-pointer ${getClasses(!currentCat)}`}
+      data-depth="2"
+      class={`cat-filter group relative z-10 w-full flex items-center justify-end py-2 px-3 rounded-[1.1rem] transition-all duration-300 cursor-pointer font-sans ${!currentCat ? BTN_ACTIVE : BTN_INACTIVE}`}
     >
-      <span class="text-[13px] text-right flex items-center gap-2 leading-none font-bold">
+      <span class="text-[13px] text-right flex items-center gap-2 leading-none">
         All
         <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-text-color/5 dark:bg-white/10 opacity-70">
           {totalArticleCount}
@@ -83,9 +81,10 @@ const getClasses = (isActive: boolean) => (isActive ? BTN_ACTIVE : BTN_INACTIVE)
             <a
               href={getLink(cat)}
               data-filter-cat={cat}
-              class={`cat-filter relative z-10 w-full flex items-center justify-end py-2 px-3 rounded-[1.1rem] transition-all duration-300 cursor-pointer ${getClasses(isCatActive && !currentSub)}`}
+              data-depth="2"
+              class={`cat-filter group relative z-10 w-full flex items-center justify-end py-2 px-3 rounded-[1.1rem] transition-all duration-300 cursor-pointer font-sans ${isCatActive && !currentSub ? BTN_ACTIVE : BTN_INACTIVE}`}
             >
-              <span class="text-[13px] text-right flex items-center gap-2 leading-none font-bold">
+              <span class="text-[13px] text-right flex items-center gap-2 leading-none">
                 {cat}
                 <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-text-color/5 dark:bg-white/10 opacity-70">
                   {catCounts[cat]}
@@ -103,9 +102,10 @@ const getClasses = (isActive: boolean) => (isActive ? BTN_ACTIVE : BTN_INACTIVE)
                       href={getLink(cat, sub)}
                       data-filter-cat={cat}
                       data-filter-sub={sub}
-                      class={`cat-filter relative z-10 w-full flex items-center justify-end py-1.5 px-3 pr-5 rounded-[1.1rem] transition-all duration-300 cursor-pointer ${getClasses(isSubActive)}`}
+                      data-depth="3"
+                      class={`cat-filter group relative z-10 w-full flex items-center justify-end py-2 px-3 pr-6 rounded-[1.1rem] transition-all duration-300 cursor-pointer font-sans ${isSubActive ? BTN_ACTIVE : SUB_INACTIVE}`}
                     >
-                      <span class="text-[12px] text-right flex items-center gap-2 leading-none font-medium opacity-80">
+                      <span class="text-[12px] text-right flex items-center gap-2 leading-none">
                         {sub}
                         <span class="text-[9px] font-mono font-semibold px-1 py-0.5 rounded-full bg-text-color/5 dark:bg-white/10 opacity-60">
                           {subCounts[cat][sub]}
@@ -125,65 +125,81 @@ const getClasses = (isActive: boolean) => (isActive ? BTN_ACTIVE : BTN_INACTIVE)
 
 <script>
   document.addEventListener("astro:page-load", () => {
-    const containerId = "cat-list-container";
-    const highlightId = "grid-highlight";
+    const container = document.getElementById("cat-list-container");
+    const highlight = document.getElementById("grid-highlight");
     const itemSelector = ".cat-filter";
-
-    const container = document.getElementById(containerId);
-    const highlight = document.getElementById(highlightId);
     if (!container || !highlight) return;
 
-    let activeItem =
-      (container.querySelector(`${itemSelector}.active-item`) as HTMLElement | null) ||
-      (container.querySelector(itemSelector) as HTMLElement | null);
+    let activeItem: HTMLElement | null = null;
+    let isHovering = false;
 
-    const removeActiveText = (el: HTMLElement) => {
-      el.classList.remove("text-accent-color", "opacity-100", "font-bold");
-      el.classList.add("text-text-color", "opacity-55", "font-medium");
-    };
-    const addActiveText = (el: HTMLElement) => {
-      el.classList.remove("text-text-color", "opacity-55", "font-medium");
-      el.classList.add("text-accent-color", "opacity-100", "font-bold");
+    const getActiveItem = () => {
+      return (
+        (container.querySelector(`${itemSelector}.active-item`) as HTMLElement | null) ||
+        (container.querySelector(itemSelector) as HTMLElement | null)
+      );
     };
 
-    const move = (el: HTMLElement) => {
-      const top = el.offsetTop;
-      const height = el.offsetHeight;
+    const moveHighlight = (item: HTMLElement) => {
+      const top = item.offsetTop;
+      const height = item.offsetHeight;
       highlight.style.top = `${top}px`;
       highlight.style.height = `${height}px`;
       highlight.style.opacity = "1";
 
-      container
-        .querySelectorAll(itemSelector)
-        .forEach((btn) => removeActiveText(btn as HTMLElement));
-      addActiveText(el);
+      container.querySelectorAll<HTMLElement>(itemSelector).forEach((el) => {
+        const depth = el.dataset.depth;
+        el.classList.remove("text-accent-color", "opacity-100");
+        if (depth === "2") {
+          el.classList.add("opacity-75");
+        } else {
+          el.classList.add("opacity-55");
+        }
+      });
+
+      item.classList.remove("opacity-75", "opacity-55");
+      item.classList.add("text-accent-color", "opacity-100");
     };
 
-    if (activeItem) move(activeItem);
+    const updateSliderPosition = () => {
+      activeItem = getActiveItem();
+      if (activeItem && container.offsetParent !== null) {
+        moveHighlight(activeItem);
+      }
+    };
 
-    const items = container.querySelectorAll(itemSelector);
+    updateSliderPosition();
+    setTimeout(updateSliderPosition, 60);
+
+    const items = container.querySelectorAll<HTMLElement>(itemSelector);
     items.forEach((item) => {
-      item.addEventListener("mouseenter", () => move(item as HTMLElement));
+      item.addEventListener("mouseenter", () => {
+        isHovering = true;
+        moveHighlight(item);
+      });
       item.addEventListener("click", () => {
-        activeItem = item as HTMLElement;
-        move(item as HTMLElement);
+        activeItem = item;
+        moveHighlight(item);
       });
     });
 
     container.addEventListener("mouseleave", () => {
+      isHovering = false;
+      activeItem = getActiveItem();
       if (activeItem) {
-        move(activeItem);
+        moveHighlight(activeItem);
       } else {
         highlight.style.opacity = "0";
       }
     });
 
     window.addEventListener("resize", () => {
-      if (activeItem && container.offsetParent !== null) move(activeItem);
+      if (!isHovering) updateSliderPosition();
     });
 
     document.addEventListener("update-sliders", () => {
-      if (activeItem && container.offsetParent !== null) move(activeItem);
+      updateSliderPosition();
+      setTimeout(updateSliderPosition, 50);
     });
   });
 </script>

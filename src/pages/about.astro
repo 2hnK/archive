@@ -1,172 +1,90 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AnimatedContent from "../components/react-bits/AnimatedContent";
-import {
-  siApache,
-  siDocker,
-  siFastapi,
-  siFlyway,
-  siGooglegemini,
-  siHibernate,
-  siJunit5,
-  siLangchain,
-  siMinio,
-  siMysql,
-  siOpenjdk,
-  siPinia,
-  siPostgresql,
-  siPython,
-  siReact,
-  siRedis,
-  siSpring,
-  siSpringboot,
-  siSpringsecurity,
-  siTailwindcss,
-  siTypescript,
-  siVitest,
-  siVuedotjs,
-} from "simple-icons";
 
-import sqldLogo from "../assets/sqld_logo.png";
-import eipLogo from "../assets/engineer_information_processing_logo.png";
+interface Achievement {
+  date: string;
+  dateTime: string;
+  desc: string;
+  detail: string;
+  badge?: string;
+  projectUrl?: string;
+  projectLabel?: string;
+}
 
-const milestoneGroups = [
+interface MilestoneGroup {
+  period: string;
+  dateTime: string;
+  desc: string;
+  achievements: Achievement[];
+}
+
+const milestoneGroups: MilestoneGroup[] = [
   {
-    year: "2026.01 ~ 현재",
+    period: "2026.01 ~ 현재",
     dateTime: "2026-01",
-    desc: "삼성청년SW/AI아카데미(SSAFY)",
+    desc: "삼성청년SW/AI아카데미 (SSAFY) 15기",
     achievements: [
       {
-        year: "2026.05 ~ 2026.10",
+        date: "2026.05 ~ 2026.10",
         dateTime: "2026-05",
         desc: "관광데이터 활용 공모전",
-        detail: "웹·앱 개발 부문 참가 · 프로젝트 진행 중",
+        detail: "공공 관광데이터와 취향 분석 알고리즘을 결합한 웹·앱 개발 부문 참가 · 프로젝트 진행 중",
       },
       {
-        year: "2026.06.26",
+        date: "2026.06.26",
         dateTime: "2026-06-26",
-        desc: "SSAFY 1학기 프로젝트",
-        detail: "생성형 AI와 공공데이터를 활용한 Soomgil 서비스로 1학기 관통 프로젝트 우수상 수상",
+        desc: "SSAFY 1학기 관통 프로젝트",
+        detail: "생성형 AI와 공공데이터를 활용한 그룹 여행 플래너 'Soomgil' 개발 및 1학기 관통 프로젝트 우수상 수상",
         badge: "우수상",
+        projectUrl: "/project/soomgil",
+        projectLabel: "Soomgil 아카이브 보기",
       },
     ],
   },
   {
-    year: "2024.03 ~ 2026.02",
+    period: "2024.03 ~ 2026.02",
     dateTime: "2024-03",
-    desc: "국립한밭대학교 컴퓨터공학과",
+    desc: "국립한밭대학교 컴퓨터공학과 졸업",
     achievements: [
       {
-        year: "2026.02",
+        date: "2026.02",
         dateTime: "2026-02",
         desc: "컴퓨터공학 학사 졸업",
-        detail: "컴퓨터공학 학사 과정 이수",
+        detail: "컴퓨터공학 전공 심화 과정 이수 및 공학사 학위 취득",
       },
       {
-        year: "2026.02",
+        date: "2026.02",
         dateTime: "2026-02",
         desc: "KICS 동계종합학술발표회",
-        detail: "비용효율적인 지능형 AICC를 위한 자가진화형 4계층 정규화 게이트 연구 발표",
+        detail: "비용효율적인 지능형 AICC를 위한 자가진화형 4계층 정규화 게이트 연구 논문 발표",
         badge: "장려상",
       },
       {
-        year: "2025.05",
+        date: "2025.05",
         dateTime: "2025-05",
         desc: "소중한 SW·AI 경진대회",
-        detail: "난독증 아동을 위한 AI 교안 생성 서비스로 SW 부문 1등 수상",
+        detail: "학습 자료 PDF를 AI로 변환해 난독증 학생을 돕는 교육 서비스 'Dyslexia Kit'으로 SW 부문 1등 수상",
         badge: "SW 부문 1등",
+        projectUrl: "/project/dyslexia-kit",
+        projectLabel: "Dyslexia Kit 아카이브 보기",
       },
-    ],
-  },
-];
-
-const certifications = [
-  { item: "정보처리기사", date: "2025.09", dateTime: "2025-09", desc: "한국산업인력공단", logo: eipLogo },
-  { item: "SQLD", date: "2025.06", dateTime: "2025-06", desc: "한국데이터산업진흥원", logo: sqldLogo },
-];
-
-type SkillGroup = {
-  name: string;
-  description: string;
-  skills: Array<{ name: string; icon?: { path: string; hex: string }; iconSrc?: string; color?: string }>;
-};
-
-const skillGroups: SkillGroup[] = [
-  {
-    name: "Backend",
-    description: "Server & Persistence",
-    skills: [
-      { name: "Java", icon: siOpenjdk },
-      { name: "Spring Boot", icon: siSpringboot },
-      { name: "Spring Security", icon: siSpringsecurity },
-      { name: "JPA", icon: siHibernate },
-      { name: "MyBatis", icon: siApache },
-      { name: "Flyway", icon: siFlyway },
-    ],
-  },
-  {
-    name: "AI",
-    description: "Models & Orchestration",
-    skills: [
-      { name: "Python", icon: siPython },
-      { name: "FastAPI", icon: siFastapi },
-      { name: "LangChain", icon: siLangchain },
-      { name: "Spring AI", icon: siSpring },
-      { name: "Gemini", icon: siGooglegemini },
-    ],
-  },
-  {
-    name: "Frontend",
-    description: "Interface",
-    skills: [
-      { name: "Vue 3", icon: siVuedotjs },
-      { name: "TypeScript", icon: siTypescript },
-      { name: "React", icon: siReact },
-      { name: "Pinia", icon: siPinia },
-      { name: "Tailwind CSS", icon: siTailwindcss },
-    ],
-  },
-  {
-    name: "Data",
-    description: "Storage & Cache",
-    skills: [
-      { name: "PostgreSQL", icon: siPostgresql },
-      { name: "MySQL", icon: siMysql },
-      { name: "Redis", icon: siRedis },
-      { name: "MinIO", icon: siMinio },
-    ],
-  },
-  {
-    name: "Infra",
-    description: "Build & Cloud",
-    skills: [
-      { name: "Docker Compose", icon: siDocker },
-      { name: "AWS S3", iconSrc: "/icons/skills/aws.svg", color: "FF9900" },
-    ],
-  },
-  {
-    name: "Testing",
-    description: "Quality & Verification",
-    skills: [
-      { name: "JUnit", icon: siJunit5 },
-      { name: "Vitest", icon: siVitest },
-      { name: "Testcontainers", icon: siDocker },
     ],
   },
 ];
 ---
 
-<BaseLayout title="About | DEVARCHIVE" description="김지훈의 개발 경험과 기술 스택">
-  <main class="mx-auto w-full max-w-[1600px] px-4 sm:px-6 md:px-8 pb-20 pt-32 md:pb-28 md:pt-36">
-    <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(0,860px)_1fr] gap-x-10 gap-y-12 items-stretch">
+<BaseLayout title="About | DEVARCHIVE" description="김지훈의 개발 경험과 엔지니어링 마일스톤">
+  <main class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 xl:px-4 pt-32 md:pt-36 pb-32">
+    <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(0,900px)_1fr] gap-x-8 gap-y-12 items-stretch">
       
-      <!-- Left Column: Profile Card (Floats adjacent to center content & Sticky along full height) -->
+      <!-- Left Column: Profile Card (상단 여백을 메인콘텐츠 카드 윗선과 수평 일치) -->
       <div class="w-full min-w-0 xl:ml-auto flex justify-center xl:justify-end h-full">
-        <aside class="w-full max-w-[230px] xl:sticky xl:top-32 xl:pt-[3.6rem] self-start">
+        <aside class="w-full max-w-[240px] xl:sticky xl:top-32 xl:pt-[8rem] self-start">
           <AnimatedContent client:load distance={32} duration={0.85}>
-            <div class="about-profile-card glass-panel w-full px-6 pt-11 pb-8 rounded-[1.75rem] flex flex-col">
+            <div class="about-profile-card w-full px-4 py-2 flex flex-col items-center">
               <!-- 1. Pure Circular Avatar -->
-              <div class="about-profile-plate w-28 h-28 mx-auto aspect-square overflow-hidden !rounded-full">
+              <div class="about-profile-plate w-28 h-28 aspect-square overflow-hidden !rounded-full">
                 <img
                   src="/images/profile.webp"
                   alt="김지훈 프로필"
@@ -180,18 +98,18 @@ const skillGroups: SkillGroup[] = [
 
               <!-- 2. Name & Role -->
               <div class="pt-6 text-center">
-                <h2 class="text-lg font-sans font-bold tracking-tight text-text-color">김지훈</h2>
-                <p class="mt-1 text-[10px] font-mono font-semibold uppercase tracking-[0.16em] opacity-55 text-text-color">Backend Engineer</p>
+                <h2 class="text-xl font-sans font-bold tracking-tight text-text-color">김지훈</h2>
+                <p class="mt-1 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] opacity-55 text-text-color">Backend Engineer</p>
               </div>
 
-              <!-- 3. Round Glass Buttons for Social Links (Header Match) -->
-              <div class="mt-6 border-t border-border-color/15 pt-5 flex items-center justify-center gap-3">
+              <!-- 3. Round Glass Buttons for Social Links -->
+              <div class="mt-6 border-t border-border-color/15 pt-5 flex items-center justify-center gap-3 w-full">
                 <button
                   type="button"
                   data-copy-email
                   aria-label="이메일 주소 복사"
                   title="이메일 복사"
-                  class="nav-icon-btn nav-icon-email w-9 h-9 flex items-center justify-center rounded-full text-text-color opacity-70 hover:opacity-100 transition-all duration-300"
+                  class="nav-icon-btn nav-icon-email w-9 h-9 flex items-center justify-center rounded-full text-text-color opacity-70 hover:opacity-100 transition-all duration-300 cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
                 </button>
@@ -222,119 +140,84 @@ const skillGroups: SkillGroup[] = [
       </div>
 
       <!-- Center Column: Main Content (Exact Center of Viewport) -->
-      <div class="w-full max-w-[860px] mx-auto min-w-0">
-        <!-- 01 Milestones -->
-        <section class="relative w-full" id="experience">
+      <div class="w-full max-w-[900px] mx-auto min-w-0">
+        <section class="relative w-full" id="milestones">
           <AnimatedContent client:load distance={32} duration={0.85}>
-            <h2 class="mb-6 text-2xl md:text-3xl font-serif font-bold tracking-tight text-text-color">
-              Milestones
-            </h2>
-
-            <div class="about-milestone-ledger about-register-glass glass-panel overflow-hidden rounded-[1.75rem] px-6 md:px-8 py-2">
-              {milestoneGroups.map((group, groupIndex) => (
-                <article class="about-milestone-group">
-                  <div class="about-milestone-index" aria-hidden="true">{String(groupIndex + 1).padStart(2, "0")}</div>
-                  <div class="about-milestone-body">
-                    <div class="flex flex-wrap items-center gap-3">
-                      <time datetime={group.dateTime} class="glass-pill px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-accent-color">
-                        {group.year}
-                      </time>
-                    </div>
-                    <h3 class="mt-4 text-2xl font-sans font-bold leading-tight tracking-tight md:text-3xl">{group.desc}</h3>
-
-                    <ol class="about-milestone-achievements mt-6">
-                      {group.achievements.map((achievement) => (
-                        <li class="about-milestone-achievement">
-                          <time datetime={achievement.dateTime} class="glass-pill px-2.5 py-0.5 self-start font-mono text-[9px] font-semibold tracking-[0.08em] opacity-75">
-                            {achievement.year}
-                          </time>
-                          <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                              <h4 class="text-lg font-sans font-bold leading-tight tracking-tight md:text-xl">{achievement.desc}</h4>
-                              {achievement.badge && (
-                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-1 font-sans text-[9px] font-bold leading-none text-amber-700 dark:text-amber-400">
-                                  <span class="material-symbols-outlined award-icon leading-none">emoji_events</span>
-                                  {achievement.badge}
-                                </span>
-                              )}
-                            </div>
-                            <p class="mt-2 text-xs font-sans font-light leading-relaxed opacity-52 break-keep md:text-sm">{achievement.detail}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </article>
-              ))}
+            <!-- Page Editorial Header -->
+            <div class="mb-8 md:mb-10 reveal-up">
+              <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-black tracking-tight text-text-color uppercase leading-none">
+                Milestones
+              </h1>
+              <p class="mt-2 font-sans text-xs sm:text-sm tracking-wide opacity-50 uppercase tracking-[0.16em]">
+                Academic, Institutional & Award Journey
+              </p>
             </div>
-          </AnimatedContent>
-        </section>
 
-        <!-- 02 Capabilities -->
-        <section class="relative w-full mt-20 md:mt-28" id="capabilities">
-          <AnimatedContent client:load distance={32} duration={0.85} delay={0.05}>
-            <h2 class="mb-6 text-2xl md:text-3xl font-serif font-bold tracking-tight text-text-color">
-              Tech Specs
-            </h2>
-
-            <div class="about-tech-directory glass-panel overflow-hidden rounded-[1.75rem]">
-              {skillGroups.map((group) => (
-                <article class="about-tech-entry group">
-                  <div class="flex items-start justify-between gap-5">
-                    <h3 class="text-2xl font-sans font-bold tracking-tight">{group.name}</h3>
-                    <span class="h-px w-8 bg-border-color opacity-20 transition-all duration-300 group-hover:w-12 group-hover:bg-accent-color group-hover:opacity-70" aria-hidden="true"></span>
-                  </div>
-                  <p class="mt-2 text-[9px] font-sans font-semibold uppercase tracking-[0.15em] opacity-40">{group.description}</p>
-                  <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
-                    {group.skills.map((skill) => (
-                      <div
-                        class="tech-skill-item group/skill flex items-center gap-2.5"
-                        style={`--skill-color: #${skill.icon?.hex ?? skill.color ?? "1e66f5"}; --skill-color-dark: #${(skill.icon?.hex ?? skill.color) === "000000" ? "f4f0db" : (skill.icon?.hex ?? skill.color ?? "89b4fa")}`}
-                      >
-                        {skill.icon ? (
-                          <svg class="about-skill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d={skill.icon.path}></path>
-                          </svg>
-                        ) : (
-                          <span class="about-skill-icon-mask" style={`--skill-icon: url(${skill.iconSrc})`} aria-hidden="true"></span>
-                        )}
-                        <span class="font-mono text-[11px] font-semibold tracking-wide">{skill.name}</span>
+            <!-- Milestones Card Container -->
+            <div class="glass-panel rounded-[2rem] p-6 sm:p-9 md:p-12 hover:border-accent-color/20">
+              <div class="space-y-8 md:space-y-10">
+                {milestoneGroups.map((group, groupIndex) => (
+                  <article class={groupIndex > 0 ? "pt-8 md:pt-10 border-t border-border-color/15" : ""}>
+                    <!-- Chapter Header -->
+                    <div class="mb-4 sm:mb-5">
+                      <div class="mb-1">
+                        <time datetime={group.dateTime} class="font-mono text-[11px] font-bold tracking-wider text-accent-color uppercase">
+                          {group.period}
+                        </time>
                       </div>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </AnimatedContent>
-        </section>
-
-        <!-- 03 Credentials -->
-        <section class="relative w-full mt-20 md:mt-28" id="credentials">
-          <AnimatedContent client:load distance={32} duration={0.85} delay={0.05}>
-            <h2 class="mb-6 text-2xl md:text-3xl font-serif font-bold tracking-tight text-text-color">
-              Certifications
-            </h2>
-
-            <div class="about-credential-register about-register-glass glass-panel overflow-hidden rounded-[1.75rem] px-5 md:px-7 py-2">
-              {certifications.map((certification, index) => (
-                <article class="about-credential-item group">
-                  <div class="flex items-center justify-between gap-4 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] opacity-42">
-                    <span>Credential {String(index + 1).padStart(2, "0")}</span>
-                    <time datetime={certification.dateTime}>{certification.date}</time>
-                  </div>
-                  <div class="about-credential-heading">
-                    <div class="min-w-0">
-                      <h3 class="text-lg font-sans font-bold leading-tight tracking-tight transition-colors duration-300 group-hover:text-accent-color md:text-xl">{certification.item}</h3>
-                      <p class="mt-1 font-sans text-[11px] tracking-wide opacity-50">{certification.desc}</p>
+                      <h2 class="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-text-color">
+                        {group.desc}
+                      </h2>
                     </div>
-                    <img src={certification.logo.src} alt="" width="32" height="32" loading="lazy" decoding="async" class="about-credential-logo" />
-                  </div>
-                  <div class="mt-4 flex items-center justify-between border-t border-border-color/15 pt-3">
-                    <span class="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] opacity-35">Verified credential</span>
-                    <span class="about-credential-mark" aria-hidden="true">✓</span>
-                  </div>
-                </article>
-              ))}
+
+                    <!-- Sub-Achievements (각 항목들 간의 상하여백 축소 및 유려한 호버 곡률) -->
+                    <div class="space-y-1 sm:space-y-1.5">
+                      {group.achievements.map((item) => (
+                        <div class="group/item -mx-3.5 px-3.5 py-2.5 sm:-mx-4 sm:px-4 sm:py-3 rounded-2xl sm:rounded-[1.25rem] transition-all duration-300 hover:bg-black/[0.035] dark:hover:bg-white/[0.04]">
+                          <!-- Date Row -->
+                          <div class="flex items-center gap-2 mb-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-accent-color/80 shrink-0" aria-hidden="true"></span>
+                            <span class="font-mono text-[10.5px] font-bold text-accent-color tracking-wider uppercase opacity-90">
+                              {item.date}
+                            </span>
+                          </div>
+
+                          <!-- Achievement Title & Scaled-down Award Badge -->
+                          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-3.5">
+                            <h3 class="font-sans text-base sm:text-lg font-bold tracking-tight text-text-color transition-colors duration-200 group-hover/item:text-accent-color">
+                              {item.desc}
+                            </h3>
+                            {item.badge && (
+                              <span class="inline-flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/8 px-1.5 py-0.5 font-sans text-[8.5px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">
+                                <span class="material-symbols-outlined text-[10px] leading-none" aria-hidden="true">emoji_events</span>
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+
+                          <!-- Detail Description -->
+                          <p class="mt-0.5 font-sans text-xs sm:text-[13px] font-light leading-relaxed text-text-color opacity-70 break-keep pl-3.5">
+                            {item.detail}
+                          </p>
+
+                          <!-- Project Archive Deep Link (if available) -->
+                          {item.projectUrl && (
+                            <div class="mt-2 pl-3.5">
+                              <a
+                                href={item.projectUrl}
+                                class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-accent-color opacity-80 hover:opacity-100 transition-all hover:translate-x-0.5"
+                              >
+                                <span>{item.projectLabel}</span>
+                                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </AnimatedContent>
         </section>
@@ -347,6 +230,7 @@ const skillGroups: SkillGroup[] = [
 
   <script>
     document.addEventListener("astro:page-load", () => {
+      // Reveal Animation Observer
       const revealObserver = new IntersectionObserver(
         (entries, observer) => {
           entries.forEach((entry) => {
@@ -361,49 +245,7 @@ const skillGroups: SkillGroup[] = [
 
       document.querySelectorAll(".reveal-up").forEach((el) => revealObserver.observe(el));
 
-      const aboutSections = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
-      const aboutWindow = window as Window & { __aboutSectionController?: AbortController };
-      aboutWindow.__aboutSectionController?.abort();
-      const sectionController = new AbortController();
-      aboutWindow.__aboutSectionController = sectionController;
-      let sectionFrame = 0;
-
-      const updateActiveSection = () => {
-        if (!aboutSections.length) return;
-        const isMobileLayout = window.matchMedia("(max-width: 767px)").matches;
-        const marker = isMobileLayout ? Math.min(window.innerHeight * 0.22, 160) : window.innerHeight * 0.4;
-        const isPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
-        let activeSection: HTMLElement | null = null;
-
-        if (isPageEnd) {
-          activeSection = aboutSections[aboutSections.length - 1];
-        } else {
-          aboutSections.forEach((section) => {
-            if (section.getBoundingClientRect().top <= marker) activeSection = section;
-          });
-        }
-
-        aboutSections.forEach((section) => {
-          const isActive = section === activeSection;
-          section.classList.toggle("about-section-active", isActive);
-        });
-      };
-
-      const requestSectionUpdate = () => {
-        if (sectionFrame) return;
-        sectionFrame = window.requestAnimationFrame(() => {
-          updateActiveSection();
-          sectionFrame = 0;
-        });
-      };
-
-      updateActiveSection();
-      window.addEventListener("scroll", requestSectionUpdate, { passive: true, signal: sectionController.signal });
-      window.addEventListener("resize", requestSectionUpdate, { passive: true, signal: sectionController.signal });
-      document.addEventListener("astro:before-swap", () => sectionController.abort(), { once: true });
-
-
-
+      // Email Copy Button
       document.querySelector<HTMLElement>("[data-copy-email]")?.addEventListener("click", async () => {
         const btn = document.querySelector<HTMLElement>("[data-copy-email]");
         const icon = btn?.querySelector<HTMLElement>(".material-symbols-outlined");
@@ -420,7 +262,6 @@ const skillGroups: SkillGroup[] = [
           window.location.href = "mailto:kimgh921@gmail.com";
         }
       });
-
     });
   </script>
 </BaseLayout>

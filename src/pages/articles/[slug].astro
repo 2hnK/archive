@@ -21,25 +21,19 @@ const { Content, headings } = await render(entry);
 
 const currentCat = entry.data.category;
 const currentSub = entry.data.subcategory;
-const relatedProjects = entry.data.projects;
 const articleImageUrl =
   typeof entry.data.imageUrl === "string" ? entry.data.imageUrl : entry.data.imageUrl?.src;
-const formatProjectTitle = (slug: string) =>
-  slug
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 ---
 
 <BaseLayout title={`${entry.data.title} | DEVARCHIVE`} description={entry.data.description}>
-  <main class="pt-32 pb-24">
+  <main class="pt-32 md:pt-36 pb-32">
     <!-- Top Bar: Clean Minimal Header (No separator line) -->
     <header
       class="max-w-[900px] mx-auto w-full px-4 sm:px-6 md:px-8 mb-8 reveal-up"
     >
       <div class="flex items-center gap-1.5 mb-2.5">
         <a
-          href="/articles"
+          href="/"
           class="inline-flex items-center gap-1 text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-text-color opacity-50 hover:opacity-100 hover:text-accent-color transition-all"
         >
           <span class="material-symbols-outlined text-[14px]">arrow_back</span>
@@ -150,42 +144,21 @@ const formatProjectTitle = (slug: string) =>
           </div>
 
           <!-- Body Content -->
-          <div class="prose max-w-none text-[17px] leading-[1.7] tracking-tight">
+          <div class="prose max-w-none text-[16px] sm:text-[16.5px] leading-[1.8] tracking-[-0.005em]">
             <Content />
           </div>
 
-          {
-            relatedProjects.length > 0 && (
-              <section class="mt-14 pt-8 border-t border-border-color/10" aria-labelledby="related-projects-title">
-                <h2
-                  id="related-projects-title"
-                  class="mb-4 font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-text-color opacity-40"
-                >
-                  Related Project
-                </h2>
-                <div class="flex flex-col gap-2">
-                  {relatedProjects.map((projectSlug) => (
-                    <a
-                      href={`/project/${projectSlug}`}
-                      class="group flex items-center justify-between gap-4 py-2.5 font-sans text-text-color transition-colors hover:text-accent-color"
-                    >
-                      <span class="font-serif text-lg font-bold tracking-tight">
-                        {formatProjectTitle(projectSlug)}
-                      </span>
-                      <span
-                        class="material-symbols-outlined text-[16px] opacity-50 group-hover:opacity-100 transition-all group-hover:translate-x-1"
-                        aria-hidden="true"
-                      >
-                        arrow_forward
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )
-          }
 
-          <!-- Previous / Next Article Navigation (Always Single Row) -->
+
+          <!-- Comments Section -->
+          <section class="mt-14 pt-8 border-t border-border-color/10" aria-label="댓글">
+            <h2 class="text-[11px] font-sans font-bold uppercase tracking-[0.2em] opacity-40 mb-6">
+              Comments
+            </h2>
+            <div class="giscus-container min-h-[160px]"></div>
+          </section>
+
+          <!-- Previous / Next Article Navigation (최하단) -->
           <nav
             class="mt-14 pt-8 border-t border-border-color/10"
             aria-label="이전 및 다음 아티클"
@@ -228,32 +201,6 @@ const formatProjectTitle = (slug: string) =>
               </div>
             </div>
           </nav>
-
-          <!-- Comments Section -->
-          <section class="mt-14 pt-8 border-t border-border-color/10" aria-label="댓글">
-            <h2 class="text-[11px] font-sans font-bold uppercase tracking-[0.2em] opacity-40 mb-6">
-              Comments
-            </h2>
-            <div class="giscus-container min-h-[140px]">
-              <script
-                is:inline
-                src="https://giscus.app/client.js"
-                data-repo="2hnK/archive"
-                data-repo-id="R_kgDORrQaPw"
-                data-category="General"
-                data-category-id="DIC_kwDORrQaP84C1jKk"
-                data-mapping="pathname"
-                data-strict="0"
-                data-reactions-enabled="1"
-                data-emit-metadata="0"
-                data-input-position="bottom"
-                data-theme="preferred_color_scheme"
-                data-lang="ko"
-                crossorigin="anonymous"
-                async
-              ></script>
-            </div>
-          </section>
         </article>
       </div>
 
@@ -262,9 +209,9 @@ const formatProjectTitle = (slug: string) =>
         <aside
           class="sidebar-sticky w-full max-w-[280px] mr-auto hide-scrollbar reveal-up stagger-2"
         >
-          <div class="flex flex-col pl-2 gap-2">
+          <div class="flex flex-col pl-2 gap-1">
             <!-- Header with TOC Icon -->
-            <div class="flex items-center gap-1.5 text-text-color opacity-60 mb-2 px-2">
+            <div class="flex items-center gap-1.5 text-text-color opacity-60 mb-1 px-2">
               <span class="material-symbols-outlined text-[15px]">toc</span>
               <h3 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
                 INDEX
@@ -498,6 +445,32 @@ const formatProjectTitle = (slug: string) =>
         wrapper.appendChild(copyBtn);
       });
 
+      // Dynamic Giscus Loader for Client-Side Routing
+      const loadGiscus = () => {
+        const container = document.querySelector(".giscus-container");
+        if (!container) return;
+        container.innerHTML = "";
+        const isDark = document.documentElement.classList.contains("dark");
+        const script = document.createElement("script");
+        script.src = "https://giscus.app/client.js";
+        script.setAttribute("data-repo", "2hnK/archive");
+        script.setAttribute("data-repo-id", "R_kgDORrQaPw");
+        script.setAttribute("data-category", "General");
+        script.setAttribute("data-category-id", "DIC_kwDORrQaP84DEvGO");
+        script.setAttribute("data-mapping", "pathname");
+        script.setAttribute("data-strict", "0");
+        script.setAttribute("data-reactions-enabled", "1");
+        script.setAttribute("data-emit-metadata", "0");
+        script.setAttribute("data-input-position", "bottom");
+        script.setAttribute("data-theme", isDark ? "dark" : "light");
+        script.setAttribute("data-lang", "ko");
+        script.crossOrigin = "anonymous";
+        script.async = true;
+        container.appendChild(script);
+      };
+
+      loadGiscus();
+
       // Realtime Giscus Theme Sync on Theme Toggle
       const updateGiscusTheme = () => {
         const iframe = document.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
@@ -509,7 +482,7 @@ const formatProjectTitle = (slug: string) =>
         );
       };
       document.getElementById("theme-toggle")?.addEventListener("click", () => {
-        setTimeout(updateGiscusTheme, 80);
+        setTimeout(updateGiscusTheme, 100);
       });
     });
   </script>

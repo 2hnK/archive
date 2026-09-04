@@ -15,45 +15,54 @@ interface Props {
 const { category, date, title, description, imageUrl, subcategory, href } = Astro.props;
 const resolvedImageUrl = typeof imageUrl === "string" ? imageUrl : imageUrl?.src;
 ---
-<article class="group flex flex-col h-full w-full glass-panel rounded-[1.5rem] p-4 sm:p-5 overflow-hidden transition-all duration-400 hover:-translate-y-1 hover:shadow-lg">
+<article class="group relative flex flex-col h-[290px] sm:h-[300px] w-full glass-panel rounded-[1.35rem] p-3 sm:p-3.5 overflow-hidden transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-color/20">
+  <a href={href} class="absolute inset-0 z-10" aria-label={title}></a>
+
   {resolvedImageUrl ? (
-    <a href={href} class="img-wrap block w-full aspect-video mb-4 overflow-hidden rounded-[1rem] bg-black/5 dark:bg-white/5">
-      <img alt={title} class="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" src={resolvedImageUrl} loading="lazy" />
-    </a>
+    <div class="w-full h-32 sm:h-36 mb-2.5 shrink-0 overflow-hidden rounded-xl bg-black/5 dark:bg-white/5">
+      <img
+        alt={title}
+        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+        src={resolvedImageUrl}
+        loading="lazy"
+      />
+    </div>
   ) : (
-    <a href={href} class="img-wrap flex items-center justify-center w-full aspect-video mb-4 overflow-hidden rounded-[1rem] bg-black/5 dark:bg-white/5 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] relative">
-      <span class="absolute inset-0 flex items-center justify-center text-[70px] md:text-[90px] font-black text-black/[0.03] dark:text-white/[0.02] tracking-tighter select-none leading-none opacity-50 overflow-hidden transform -rotate-12 scale-150">
+    <div class="flex items-center justify-center w-full h-32 sm:h-36 mb-2.5 shrink-0 overflow-hidden rounded-xl bg-black/5 dark:bg-white/5">
+      <span class="font-serif text-xl font-bold tracking-tight opacity-15 select-none uppercase">
         {category}
       </span>
-      <div class="relative z-10 flex flex-col items-center gap-2">
-        <span class="material-symbols-outlined text-[32px] text-black/10 dark:text-white/10">article</span>
-      </div>
-    </a>
-  )}
-  <div class="content-wrap flex flex-col gap-2 flex-grow px-0.5">
-    <div class="flex items-center gap-2 mb-0.5">
-      <span class="text-[11px] uppercase tracking-widest font-bold text-accent-color">{category}</span>
-      <span class="w-[3px] h-[3px] rounded-full bg-border-color"></span>
-      <time class="text-[10px] font-sans font-medium text-text-color opacity-60 tabular-nums">
-        {date.replace(/\./g, "-").replace(/ /g, "").slice(0, -1)}
-      </time>
     </div>
-    <h3 class="text-lg sm:text-xl md:text-2xl font-sans font-bold tracking-tight text-text-color group-hover:text-accent-color transition-colors duration-300 leading-[1.3] break-keep">
-      <a href={href} class="before:absolute before:inset-0 block relative">
+  )}
+
+  <div class="flex flex-col flex-1 min-h-0 justify-between px-0.5">
+    <div class="min-h-0 overflow-hidden">
+      <!-- Meta -->
+      <div class="flex items-center gap-2 text-[9px] sm:text-[9.5px] font-sans font-bold uppercase tracking-[0.12em] text-text-color opacity-60 mb-1">
+        <span class="text-accent-color font-bold">{category}</span>
+        <span class="w-1 h-1 rounded-full bg-border-color/60" aria-hidden="true"></span>
+        <time class="tabular-nums opacity-80">
+          {date.replace(/\./g, "-").replace(/ /g, "").slice(0, -1)}
+        </time>
+      </div>
+
+      <!-- Title (2 lines max, overflow ellipsis) -->
+      <h3 class="font-sans text-xs sm:text-[13.5px] font-bold tracking-tight text-text-color group-hover:text-accent-color transition-colors duration-300 leading-snug break-keep line-clamp-2">
         {title}
-      </a>
-    </h3>
-    <p class="text-xs sm:text-sm font-sans text-text-color opacity-70 leading-relaxed line-clamp-2 mt-0.5">
-      {description}
-    </p>
-    <div class="mt-auto pt-3.5 flex items-center justify-between gap-4 border-t border-border-color/15">
-      <span class="text-[9px] font-sans font-bold uppercase tracking-[0.16em] opacity-40">
-        {subcategory || "Article"}
+      </h3>
+
+      <!-- Description (2 lines max, overflow ellipsis) -->
+      <p class="mt-1 text-[11px] sm:text-xs font-sans text-text-color opacity-60 leading-relaxed break-keep line-clamp-2">
+        {description}
+      </p>
+    </div>
+
+    <!-- Bottom Meta Line -->
+    <div class="shrink-0 pt-2 flex items-center justify-between font-sans text-[8.5px] font-bold uppercase tracking-[0.14em] opacity-40">
+      <span class="truncate">{subcategory || "Article"}</span>
+      <span class="material-symbols-outlined text-[14px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-accent-color group-hover:opacity-100 shrink-0" aria-hidden="true">
+        arrow_forward
       </span>
-      <a href={href} class="inline-flex items-center gap-1.5 text-[9px] font-sans font-bold uppercase tracking-[0.16em] opacity-55 group-hover:opacity-100 transition-opacity duration-300">
-        Read
-        <span class="material-symbols-outlined text-[14px] group-hover:translate-x-1 transition-transform duration-300">arrow_forward</span>
-      </a>
     </div>
   </div>
 </article>
