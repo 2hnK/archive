@@ -1,0 +1,31 @@
+---
+/**
+ * 메인 탭(Articles, Projects, About) 공통 사진 헤더.
+ * 사진: public/images/night-cat-wide.webp — 스타일은 global.css의 "Page Hero" 참고.
+ */
+interface Props {
+  /** 탭 번호, 예: "01" */
+  index: string;
+  /** 번호 옆 짧은 라벨, 예: "Writing" */
+  label: string;
+  title: string;
+  subtitle: string;
+}
+
+const { index, label, title, subtitle } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="page-hero-photo" aria-hidden="true"></div>
+  <div class="page-hero-body">
+    <div class="page-hero-inner reveal-up">
+      <p class="page-hero-eyebrow">
+        <span>{index}</span>
+        <span class="page-hero-rule" aria-hidden="true"></span>
+        <span>{label}</span>
+      </p>
+      <h1 class="page-hero-title">{title}</h1>
+      <p class="page-hero-sub">{subtitle}</p>
+    </div>
+  </div>
+</section>

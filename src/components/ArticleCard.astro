@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 // src/components/ArticleCard.astro
 type ArticleImage = string | { src: string };
 
@@ -60,9 +61,7 @@ const resolvedImageUrl = typeof imageUrl === "string" ? imageUrl : imageUrl?.src
     <!-- Bottom Meta Line -->
     <div class="shrink-0 pt-2 flex items-center justify-between font-sans text-[8.5px] font-bold uppercase tracking-[0.14em] opacity-40">
       <span class="truncate">{subcategory || "Article"}</span>
-      <span class="material-symbols-outlined text-[14px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-accent-color group-hover:opacity-100 shrink-0" aria-hidden="true">
-        arrow_forward
-      </span>
+      <Icon name="arrow-right" class="text-[14px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-accent-color group-hover:opacity-100 shrink-0" />
     </div>
   </div>
 </article>

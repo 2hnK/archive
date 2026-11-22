@@ -1,11 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import Icon from "../../components/Icon.astro";
+import { render } from "astro:content";
+import { getPublishedArticles, formatDate } from "../../lib/content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TopicsSidebar from "../../components/TopicsSidebar.astro";
 
 export async function getStaticPaths() {
-  const articles = await getCollection("articles");
-  const sorted = articles.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const sorted = await getPublishedArticles();
   return sorted.map((entry, index) => ({
     params: { slug: entry.id },
     props: {
@@ -36,7 +37,7 @@ const articleImageUrl =
           href="/"
           class="inline-flex items-center gap-1 text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-text-color opacity-50 hover:opacity-100 hover:text-accent-color transition-all"
         >
-          <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+          <Icon name="arrow-left" class="text-[14px]" />
           Articles
         </a>
       </div>
@@ -51,19 +52,19 @@ const articleImageUrl =
         <div
           class="flex items-center justify-start md:justify-end gap-2 text-text-color opacity-60 text-[11px] font-sans shrink-0 mb-1 uppercase tracking-widest font-bold"
         >
-          <time datetime={entry.data.date.toISOString()} class="tabular-nums">
-            {
-              entry.data.date
-                .toLocaleDateString("ko-KR", {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                })
-                .replace(/\./g, "-")
-                .replace(/ /g, "")
-                .slice(0, -1)
-            }
+          <time datetime={entry.data.pubDate.toISOString()} class="tabular-nums whitespace-nowrap">
+            {formatDate(entry.data.pubDate)}
           </time>
+          {
+            entry.data.updatedDate && (
+              <>
+                <span class="w-[3px] h-[3px] rounded-full bg-border-color/60" />
+                <time datetime={entry.data.updatedDate.toISOString()} class="tabular-nums whitespace-nowrap normal-case tracking-normal">
+                  수정 {formatDate(entry.data.updatedDate)}
+                </time>
+              </>
+            )
+          }
           <span class="w-[3px] h-[3px] rounded-full bg-border-color/60"></span>
           <span class="text-accent-color font-semibold">
             {entry.data.category}
@@ -109,7 +110,7 @@ const articleImageUrl =
             class="block xl:hidden mb-12 bg-black/[0.03] dark:bg-white/[0.03] border border-border-color/10 p-5 md:p-6 rounded-2xl reveal-up stagger-1"
           >
             <div class="flex items-center gap-2 mb-4 text-text-color opacity-60">
-              <span class="material-symbols-outlined text-[16px]">toc</span>
+              <Icon name="toc" class="text-[16px]" />
               <h3 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
                 INDEX
               </h3>
@@ -212,7 +213,7 @@ const articleImageUrl =
           <div class="flex flex-col pl-2 gap-1">
             <!-- Header with TOC Icon -->
             <div class="flex items-center gap-1.5 text-text-color opacity-60 mb-1 px-2">
-              <span class="material-symbols-outlined text-[15px]">toc</span>
+              <Icon name="toc" class="text-[15px]" />
               <h3 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
                 INDEX
               </h3>
@@ -265,9 +266,7 @@ const articleImageUrl =
       class="fixed bottom-8 right-8 z-40 w-11 h-11 flex items-center justify-center rounded-full glass-panel custom-glass-highlight border border-white/30 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.18)] opacity-0 translate-y-4 pointer-events-none transition-all duration-300 hover:scale-110 hover:border-accent-color text-text-color group cursor-pointer"
       aria-label="최상단으로 이동"
     >
-      <span class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:-translate-y-0.5">
-        arrow_upward
-      </span>
+      <Icon name="arrow-up" class="text-[20px] transition-transform duration-300 group-hover:-translate-y-0.5" />
     </button>
   </main>
 

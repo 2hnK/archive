@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
+import { getPublishedArticles } from "../lib/content";
 
 export interface Props {
   currentCat?: string;
@@ -8,7 +9,7 @@ export interface Props {
 
 const { currentCat, currentSub } = Astro.props;
 
-const allArticles = await getCollection("articles");
+const allArticles = await getPublishedArticles();
 const categoryTree: Record<string, string[]> = {};
 const catCounts: Record<string, number> = {};
 const subCounts: Record<string, Record<string, number>> = {};
@@ -45,7 +46,7 @@ const SUB_INACTIVE = "text-text-color opacity-55 hover:opacity-90 font-medium";
 <div class="w-full h-auto flex flex-col pr-2 reveal-up stagger-1">
   <!-- Header with Category Icon -->
   <div class="flex items-center justify-end gap-1.5 text-text-color opacity-60 mb-1 px-2">
-    <span class="material-symbols-outlined text-[15px]">category</span>
+    <Icon name="shapes" class="text-[15px]" />
     <h2 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
       TOPICS
     </h2>

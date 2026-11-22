@@ -1,37 +1,24 @@
 ---
+import Icon from "../components/Icon.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
 
-const projects = [
-  {
-    title: "Soomgil",
-    description: "스와이프 취향 데이터를 여행방 추천, 지도 일정 협업, 여행 기록 공유까지 연결한 그룹 여행 웹 앱",
-    tags: ["Vue 3", "TypeScript", "Spring Boot", "Mapbox GL JS", "PostgreSQL", "Redis", "Spring AI", "STOMP"],
-    url: "/project/soomgil",
-    year: "2026",
-    image: "/images/projects/soomgil-card-cover.png",
-  },
-  {
-    title: "Dyslexia Kit",
-    description: "학습 자료 PDF를 AI 활용해 난독증을 겪는 학생들을 위한 교안으로 변환하고, TTS·어휘 분석·쓰기 연습을 제공하는 서비스",
-    tags: ["Spring Boot", "React", "FastAPI", "LangChain", "PostgreSQL", "Redis", "AWS"],
-    url: "/project/dyslexia-kit",
-    year: "2025",
-    image: "/images/projects/dyslexia-kit-children-reading-public-domain.jpg",
-  },
-];
+import { getPublishedProjects } from "../lib/content";
+
+const projects = (await getPublishedProjects()).map((entry) => ({
+  title: entry.data.title,
+  description: entry.data.description,
+  tags: entry.data.cardTags ?? entry.data.tags.slice(0, 8),
+  url: `/project/${entry.id}`,
+  year: entry.data.year,
+  image: entry.data.cover,
+}));
 ---
 
 <BaseLayout title="Projects | DEVARCHIVE" description="Selected Projects">
-  <main class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 xl:px-4 pt-32 md:pt-36 pb-32 min-h-[70vh]">
+  <PageHero index="02" label="Work" title="Projects" subtitle="Engineering Architecture & System Development" />
+  <main class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 xl:px-4 pt-10 md:pt-14 pb-32 min-h-[70vh]">
     <div class="w-full max-w-[900px] mx-auto">
-      <div class="mb-12 md:mb-16 reveal-up">
-        <h1 class="text-5xl md:text-7xl font-serif font-black tracking-tighter mb-3 uppercase">
-          Projects
-        </h1>
-        <p class="font-sans text-xs sm:text-sm tracking-wide opacity-50 uppercase tracking-[0.16em]">
-          Engineering Architecture & System Development
-        </p>
-      </div>
 
       <div class="flex flex-col gap-6">
       {
@@ -79,9 +66,7 @@ const projects = [
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/5"></div>
               <div class="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/25 text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.5)] backdrop-blur-md transition-[background-color,border-color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-white/60 group-hover:bg-accent-color group-focus-visible:-translate-y-0.5 group-focus-visible:border-white/60 group-focus-visible:bg-accent-color motion-reduce:transform-none motion-reduce:transition-none">
-                <span class="material-symbols-outlined text-lg transition-transform duration-300 group-hover:-rotate-45 group-focus-visible:-rotate-45 motion-reduce:transform-none motion-reduce:transition-none">
-                  arrow_forward
-                </span>
+                <Icon name="arrow-right" class="text-lg transition-transform duration-300 group-hover:-rotate-45 group-focus-visible:-rotate-45 motion-reduce:transform-none motion-reduce:transition-none" />
               </div>
             </div>
           </a>

@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 // src/components/Footer.astro
 const currentYear = new Date().getFullYear();
 ---
@@ -33,7 +34,7 @@ const currentYear = new Date().getFullYear();
           </div>
           <button type="button" data-back-to-top class="site-footer-back">
             Back to top
-            <span class="site-footer-back-icon"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></span>
+            <span class="site-footer-back-icon"><Icon name="arrow-up" /></span>
           </button>
         </div>
       </div>

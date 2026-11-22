@@ -1,11 +1,12 @@
 ---
-import { getCollection } from "astro:content";
+import Icon from "../components/Icon.astro";
+import { getPublishedArticles, formatDate } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleCard from "../components/ArticleCard.astro";
+import PageHero from "../components/PageHero.astro";
 import TopicsSidebar from "../components/TopicsSidebar.astro";
 
-const allArticles = await getCollection("articles");
-const sortedArticles = allArticles.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const sortedArticles = await getPublishedArticles();
 
 const categoryTree: Record<string, string[]> = {};
 const catCounts: Record<string, number> = {};
@@ -30,70 +31,21 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
 ---
 
 <BaseLayout title="Articles | DEVARCHIVE" description="모든 아티클 및 저널 목록입니다.">
+  <PageHero index="01" label="Writing" title="Articles" subtitle="Thoughts, Knowledge & Engineering Notes" />
   <div
     id="articles-page"
-    class="mx-auto w-full pt-32 md:pt-36 pb-32"
+    class="mx-auto w-full pt-10 md:pt-14 pb-32"
     data-current-cat={currentCategory}
     data-current-sub={currentSubcategory}
   >
-    <!-- Editorial Header Section -->
-    <div class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 xl:px-4 mb-12 md:mb-16 reveal-up">
-      <div class="mx-auto max-w-[900px] flex items-end justify-between gap-6">
-        <div>
-          <h1 class="text-5xl md:text-7xl font-serif font-black tracking-tighter mb-3 uppercase text-text-color">
-            Articles
-          </h1>
-          <p class="font-sans text-xs sm:text-sm tracking-wide opacity-50 uppercase tracking-[0.16em]">
-            Thoughts, Knowledge & Engineering Notes
-          </p>
-        </div>
-        <div class="flex shrink-0 items-end gap-8">
-          <div class="hidden sm:flex items-center glass-pill p-1 select-none mb-0">
-            <div class="relative flex items-center">
-              <div
-                id="toggle-bg"
-                class="absolute w-[38px] h-[32px] custom-glass-highlight rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] left-0 z-0 border border-text-color/10"
-              >
-              </div>
-
-              <button
-                id="btn-list"
-                class="relative z-10 w-[38px] h-[32px] flex justify-center items-center rounded-full outline-none focus:outline-none text-[#1e66f5] dark:text-[#89b4fa] font-bold transition-colors duration-300"
-                aria-label="List View"
-              >
-                <span class="material-symbols-outlined text-[16px]">format_list_bulleted</span>
-              </button>
-              <button
-                id="btn-grid"
-                class="relative z-10 w-[38px] h-[32px] flex justify-center items-center rounded-full outline-none focus:outline-none text-text-color opacity-50 hover:opacity-100 font-medium transition-opacity duration-300"
-                aria-label="Grid View"
-              >
-                <span class="material-symbols-outlined text-[16px]">grid_view</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div
       class="mx-auto w-full max-w-[1700px] grid grid-cols-1 xl:grid-cols-[1fr_minmax(0,900px)_1fr] gap-x-8 gap-y-8 xl:gap-y-16 relative px-4 sm:px-6 md:px-8 xl:px-4"
     >
       <!-- MOBILE CATEGORY CHIPS (Shown only below XL) -->
       <div class="xl:hidden w-full max-w-[900px] mx-auto pb-6 pt-1 relative reveal-up">
         <div class="relative w-full">
-          <!-- Optional: Scroll Masks (Fade edges) -->
           <div
-            class="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[var(--bg-color)] via-[var(--bg-color)]/50 to-transparent z-10 pointer-events-none"
-          >
-          </div>
-          <div
-            class="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[var(--bg-color)] via-[var(--bg-color)]/50 to-transparent z-10 pointer-events-none"
-          >
-          </div>
-
-          <div
-            class="flex items-center gap-3 overflow-x-auto hide-scrollbar scroll-smooth py-3 px-6 select-none"
+            class="chip-scroll-mask flex items-center gap-3 overflow-x-auto hide-scrollbar scroll-smooth py-3 px-6 select-none"
           >
             <a
               href="#"
@@ -144,6 +96,37 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
         id="article-results"
         class="w-full max-w-[900px] mx-auto min-w-0 transition-opacity duration-500 relative min-h-[70vh]"
       >
+        <!-- 목록 도구 줄: 글 개수 + 보기 전환 -->
+        <div class="article-toolbar mb-4 hidden sm:flex min-h-[40px] items-center justify-between gap-4">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-text-color opacity-50">
+            <span id="article-count">{sortedArticles.length}</span> Posts
+          </p>
+          <div class="hidden sm:flex items-center glass-pill p-1 select-none">
+            <div class="relative flex items-center">
+              <div
+                id="toggle-bg"
+                class="absolute w-[38px] h-[32px] custom-glass-highlight rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] left-0 z-0 border border-text-color/10"
+              >
+              </div>
+
+              <button
+                id="btn-list"
+                class="relative z-10 w-[38px] h-[32px] flex justify-center items-center rounded-full outline-none focus:outline-none text-[#1e66f5] dark:text-[#89b4fa] font-bold transition-colors duration-300"
+                aria-label="List View"
+              >
+                <Icon name="list" class="text-[16px]" />
+              </button>
+              <button
+                id="btn-grid"
+                class="relative z-10 w-[38px] h-[32px] flex justify-center items-center rounded-full outline-none focus:outline-none text-text-color opacity-50 hover:opacity-100 font-medium transition-opacity duration-300"
+                aria-label="Grid View"
+              >
+                <Icon name="grid" class="text-[16px]" />
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- VIEW 1: COMPACT LIST (Default) -->
         <div
           id="view-list"
@@ -155,35 +138,27 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
                 <article
                   data-category={entry.data.category}
                   data-subcategory={entry.data.subcategory}
-                  class="article-list-item group relative glass-panel rounded-[1.35rem] h-[112px] sm:h-[118px] p-4 sm:p-4.5 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-color/20 reveal-up flex items-center justify-between gap-4 overflow-hidden"
+                  class="article-list-item group relative glass-panel rounded-[1.35rem] min-h-[112px] sm:h-[118px] p-4 sm:p-4.5 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent-color/20 reveal-up flex items-center justify-between gap-4 overflow-hidden"
                 >
                   <a href={`/articles/${entry.id}`} class="absolute inset-0 z-10" aria-label={entry.data.title} />
                   <div class="min-w-0 flex-1 flex flex-col justify-center h-full overflow-hidden">
                     <!-- Category & Date Meta -->
-                    <div class="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] text-text-color opacity-60 mb-1 shrink-0">
-                      <span class="text-accent-color font-bold">{entry.data.category}</span>
+                    <div class="flex min-w-0 items-center gap-2 text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-[0.14em] text-text-color opacity-60 mb-1 shrink-0">
+                      <span class="text-accent-color font-bold whitespace-nowrap">{entry.data.category}</span>
                       <span class="w-1 h-1 rounded-full bg-border-color/60" aria-hidden="true" />
-                      <time class="tabular-nums opacity-80">
-                        {entry.data.date
-                          .toLocaleDateString("ko-KR", {
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                          })
-                          .replace(/\./g, "-")
-                          .replace(/ /g, "")
-                          .slice(0, -1)}
+                      <time class="tabular-nums opacity-80 whitespace-nowrap" datetime={entry.data.pubDate.toISOString()}>
+                        {formatDate(entry.data.pubDate)}
                       </time>
                       {entry.data.subcategory && (
                         <>
                           <span class="w-1 h-1 rounded-full bg-border-color/60" aria-hidden="true" />
-                          <span class="opacity-60 lowercase font-mono tracking-normal">{entry.data.subcategory}</span>
+                          <span class="min-w-0 truncate opacity-60 lowercase font-mono tracking-normal">{entry.data.subcategory}</span>
                         </>
                       )}
                     </div>
 
                     <!-- Title -->
-                    <h2 class="text-sm sm:text-base md:text-[17px] font-sans font-bold tracking-tight text-text-color group-hover:text-accent-color transition-colors duration-300 leading-snug break-keep line-clamp-1">
+                    <h2 class="text-sm sm:text-base md:text-[17px] font-sans font-bold tracking-tight text-text-color group-hover:text-accent-color transition-colors duration-300 leading-snug break-keep line-clamp-2 sm:line-clamp-1">
                       <span>{entry.data.title}</span>
                     </h2>
 
@@ -195,9 +170,7 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
 
                   <!-- Minimal Arrow Indicator -->
                   <div class="shrink-0 flex items-center text-text-color opacity-25 group-hover:opacity-100 group-hover:text-accent-color transition-all duration-300 pl-2">
-                    <span class="material-symbols-outlined text-[18px] sm:text-[20px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
-                      arrow_forward
-                    </span>
+                    <Icon name="arrow-right" class="text-[18px] sm:text-[20px] transition-transform duration-300 group-hover:translate-x-1" />
                   </div>
                 </article>
               ))
@@ -225,11 +198,7 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
                     title={article.data.title}
                     description={article.data.description}
                     category={article.data.category}
-                    date={article.data.date.toLocaleDateString("ko-KR", {
-                      year: "numeric",
-                      month: "2-digit",
-                      day: "2-digit",
-                    })}
+                    date={formatDate(article.data.pubDate)}
                     href={`/articles/${article.id}`}
                     imageUrl={article.data.imageUrl || ""}
                     subcategory={article.data.subcategory}
@@ -242,13 +211,13 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
 
         <nav id="article-pagination" class="mt-14 md:mt-16 flex items-center justify-center gap-2 reveal-up" aria-label="게시물 페이지">
           <button id="pagination-prev" class="pagination-button" type="button" aria-label="이전 페이지">
-            <span class="material-symbols-outlined text-[17px]">arrow_back</span>
+            <Icon name="arrow-left" class="text-[17px]" />
           </button>
           <div id="pagination-numbers" class="flex items-center justify-center gap-2">
             <button class="pagination-button is-active" type="button" aria-current="page">1</button>
           </div>
           <button id="pagination-next" class="pagination-button" type="button" aria-label="다음 페이지">
-            <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+            <Icon name="arrow-right" class="text-[17px]" />
           </button>
         </nav>
       </main>
@@ -431,6 +400,7 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
 
         const renderPagination = (totalPages: number) => {
           if (!pagination || !paginationNumbers || !paginationPrev || !paginationNext) return;
+          pagination.hidden = totalPages <= 1;
           paginationNumbers.replaceChildren();
 
           pageTokens(totalPages).forEach((token) => {
@@ -458,6 +428,8 @@ const currentSubcategory = Astro.url.searchParams.get("sub") || "";
 
         const applyPagination = () => {
           const matchingCount = Array.from(listItems).filter(matchesActiveFilter).length;
+          const countLabel = document.getElementById("article-count");
+          if (countLabel) countLabel.textContent = String(matchingCount);
           const totalPages = Math.max(1, Math.ceil(matchingCount / pageSize));
           currentPage = Math.min(Math.max(1, currentPage), totalPages);
           const startIndex = (currentPage - 1) * pageSize;
