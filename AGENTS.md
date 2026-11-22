@@ -3,7 +3,7 @@ type: Agent Instructions
 title: AGENTS.md
 description: DevArchive에서 AI 에이전트가 따라야 하는 작업, 문서, 디자인 규칙.
 tags: ["agent", "instructions", "design", "documentation"]
-timestamp: "2026-07-21T00:00:00+09:00"
+timestamp: "2026-11-12T00:00:00+09:00"
 ---
 
 # AGENTS.md
@@ -39,7 +39,7 @@ AI 에이전트는 DevArchive의 정적 Astro 구조와 현재 디자인 언어�
 - UI·CSS·페이지 디자인: `docs/design/README.md`의 읽기 순서와 `docs/decisions/001-design-direction.md`
 - React island·React Bits: `docs/decisions/003-selective-react-bits-islands.md`
 - 문서 생성·정책 변경: `docs/knowledge-format.md`
-- 콘텐츠 컬렉션: `src/content.config.ts`와 가장 가까운 기존 Markdown 콘텐츠
+- 콘텐츠 컬렉션: `src/content.config.ts`, `src/lib/content.ts`와 가장 가까운 기존 Markdown 콘텐츠 (아티클 `src/content/articles/`, 프로젝트 `src/content/projects/`)
 
 코드나 현재 화면에서 확인할 수 있는 내용은 사용자에게 다시 묻지 않는다. 결과를 크게 바꾸는 모호함만 질문한다.
 
@@ -50,7 +50,7 @@ AI 에이전트는 DevArchive의 정적 Astro 구조와 현재 디자인 언어�
 - 관련 항목은 여러 개의 작은 카드보다 하나의 큰 글래스 패널 안에서 내부 hairline으로 나누는 방식을 먼저 검토한다.
 - About은 현재 에디토리얼 글래스 페이지의 기준 구현이다. sticky section rail, 현재 섹션만 파란 번호, 통합 register/directory 패턴을 참고한다.
 - Footer는 큰 둥근 카드가 아니라 화면 좌우에 맞닿는 낮은 글래스 밴드다.
-- React Bits는 About의 `BlurText`, `AnimatedContent` island로 제한한다. 다른 페이지에 확대하려면 기존 CSS 모션으로 해결할 수 없는 이유와 결정 문서 갱신이 필요하다.
+- React Bits는 About의 `AnimatedContent` island로 제한한다. 다른 페이지에 확대하려면 기존 CSS 모션으로 해결할 수 없는 이유와 결정 문서 갱신이 필요하다.
 - 브랜드·자격 로고는 식별성이 목적이므로 원색을 상시 사용할 수 있다. 일반 UI accent 규칙과 혼동하지 않는다.
 - 흔들림, 반복 반짝임, 과한 glare, 큰 3D 변형은 사용하지 않는다. hover는 색상·opacity·hairline과 1~2px 이동 또는 약 1% 확대 수준을 우선한다.
 

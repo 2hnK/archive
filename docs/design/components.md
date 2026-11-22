@@ -3,7 +3,7 @@ type: Component Reference
 title: Components
 description: DevArchive 공통 컴포넌트와 재사용 가능한 CSS 패턴 기준.
 tags: ["design", "components", "css"]
-timestamp: "2026-07-21T00:00:00+09:00"
+timestamp: "2026-11-22T00:00:00+09:00"
 ---
 
 # Components
@@ -67,14 +67,22 @@ timestamp: "2026-07-21T00:00:00+09:00"
 - 하단 hairline 위에 subcategory와 `Read Article` 링크를 배치한다.
 - 제목 hover 시 accent color, 이미지 hover 시 미세한 scale을 적용한다.
 
-## Home Content Cards
+## Page Hero
 
-`src/components/HomeArticleCard.astro`, `src/components/HomeProjectCard.astro`
+`src/components/PageHero.astro`
 
-- 홈 아티클 카드는 모바일에서 이미지와 본문을 쌓고, 넓은 화면에서는 썸네일과 메타·제목·설명을 좌우로 배치하는 compact glass card다.
-- 홈 프로젝트 카드는 기존 프로젝트 대표 이미지를 전체 배경으로 사용하고 하단 gradient 위에 연도, 제목, 설명, 기술 태그를 배치한다.
-- 두 카드 모두 홈의 요약 탐색에만 사용하며 공용 `ArticleCard`와 프로젝트 인덱스 카드의 구조를 대체하지 않는다.
-- hover는 accent border·텍스트, 이미지 약 2.5% 확대, 화살표 1px 이동 범위로 제한하고 `prefers-reduced-motion`에서는 transform transition을 제거한다.
+- Articles, Projects, About 상단의 공통 사진 헤더. `index`(번호), `label`(짧은 라벨), `title`, `subtitle`을 받는다.
+- 페이지의 유일한 `h1`이다. 같은 페이지 안의 다른 큰 제목은 `h2`로 둔다.
+- 스타일과 반응형 규칙은 `global.css`의 Page Hero, 디자인 의도는 `visual-language.md`의 Page Hero를 따른다.
+
+## Icon
+
+`src/components/Icon.astro`
+
+- 아이콘은 Lucide 기반 인라인 SVG로 그린다. 아이콘 폰트처럼 로딩 전에 `arrow_forward` 같은 글자가 보이는 문제가 없다.
+- 크기는 `1em`이라 `text-[18px]` 같은 글자 크기 클래스로 조절하고, 색은 `currentColor`를 따른다.
+- 장식용 아이콘은 기본으로 `aria-hidden`이 붙는다. 아이콘만 있는 버튼은 버튼에 `aria-label`을 둔다.
+- 상태에 따라 바뀌는 아이콘(테마, 모바일 메뉴, 이메일 복사)은 두 아이콘을 모두 렌더링하고 `hidden` 클래스나 `.dark` 선택자로 전환한다.
 
 ## Editorial List
 
@@ -108,12 +116,10 @@ timestamp: "2026-07-21T00:00:00+09:00"
 `src/components/react-bits/`
 
 - React Bits의 시각 효과는 페이지 전체를 대체하지 않고, 기존 Astro 마크업 안의 작은 React island로만 사용한다.
-- `BlurText`는 About 인사말을 단어 단위로 한 번만 드러내며, 제목의 크기와 줄바꿈은 Astro 마크업과 전역 타이포그래피가 결정한다.
 - `AnimatedContent`는 About 정보 섹션의 첫 진입만 보조한다. 섹션 내부 hover와 링크는 정적 HTML/CSS로 유지한다.
-- Home은 배경 사진, 타이포그래피, `reveal-up`, `editorial-list`만 사용하며 React island를 두지 않는다.
 - 프로필 사진은 React 효과와 장식 오버레이를 사용하지 않는다. 이미지는 3:4 비율과 고정 크기를 유지하고, 흰색 계열 테두리와 절제된 그림자의 카드만 마우스 위치에 따라 최대 약 2도 틸트한다.
-- `prefers-reduced-motion`에서는 BlurText와 AnimatedContent 이동, 프로필 틸트를 멈추고 정적인 최종 형태를 제공한다.
-- 새 React Bits 효과는 기존 두 island로 해결할 수 없는 이유와 결정 문서 갱신 없이 추가하지 않는다.
+- `prefers-reduced-motion`에서는 AnimatedContent 이동, 프로필 틸트를 멈추고 정적인 최종 형태를 제공한다.
+- 새 React Bits 효과는 기존 island로 해결할 수 없는 이유와 결정 문서 갱신 없이 추가하지 않는다.
 
 ## Topics Sidebar
 
@@ -124,14 +130,6 @@ timestamp: "2026-07-21T00:00:00+09:00"
 - `custom-glass-highlight`로 현재 항목과 hover 항목을 표시
 - `reveal-up`과 `stagger-1`을 사용해 본문과 같은 진입 리듬 유지
 
-## Time Progress
-
-`src/components/TimeProgress.astro`
-
-- 시간 진행률을 표시하는 도구형 위젯
-- `bg-white/50`, `dark:bg-white/5`, blur, border, shadow를 사용해 글래스 톤과 연결
-- 진행 막대에는 year/month/day/hour/minute별 상태색을 사용
-- 이 색상은 전역 브랜드 팔레트가 아니라 위젯 내부 상태 표현으로만 사용
 
 ## Pagination
 
