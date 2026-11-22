@@ -3,7 +3,7 @@ type: Design Reference
 title: Layout System
 description: DevArchive의 전역 레이아웃, 페이지 여백, 폭 제한, 반응형 규칙.
 tags: ["design", "layout", "responsive"]
-timestamp: "2026-07-21T00:00:00+09:00"
+timestamp: "2026-11-22T00:00:00+09:00"
 ---
 
 # Layout System
@@ -33,7 +33,7 @@ Footer는 일반 카드의 중심 폭을 따르지 않고 화면 폭 전체에 �
 - **핵심 메인 콘텐츠 영역 (Articles, About, Projects)**:
   - 사이드바를 제외한 실질적인 메인 콘텐츠 본체 폭은 모두 **`max-w-[900px]`**로 일치한다.
   - 패딩: `px-4 sm:px-6 md:px-8` (헤더 및 컨텐츠의 좌우 정렬선 일치)
-- **사이드바형 3열 페이지 래퍼 (Articles, About, Articles 상세)**:
+- **3열 페이지 래퍼 (About, Articles 상세)**:
   - 전체 바깥 래퍼: `max-w-[1700px]` (Footer 내부 규격과 동일)
   - 그리드 구조: `xl:grid-cols-[1fr_minmax(0,900px)_1fr] gap-x-8` (중앙 900px 열 대칭 배치)
 - **와이드 상세 페이지 (Project 상세)**:
@@ -42,8 +42,8 @@ Footer는 일반 카드의 중심 폭을 따르지 않고 화면 폭 전체에 �
 
 ## Repeated Layouts
 
-- 루트(아티클 목록): 좌측 토픽, 중앙 콘텐츠, 우측 여백의 대칭 3열 구조
-- 아티클 상세: 좌측 토픽, 중앙 본문 카드, 우측 목차
+- 루트(아티클 목록): 중앙 900px 한 열, 목록 위 카테고리 탭
+- 아티클 상세: 빈 왼쪽 열, 중앙 본문 카드, 우측 목차
 - 프로젝트 목록: 세로 카드 리스트
 - 프로젝트 상세: 큰 헤더, 미디어 프레임, 사이드 메타와 본문 12열 구조
 - 소개: 좌측 sticky 프로필 카드와 중앙 900px 단일 패널 내부의 통합 에디토리얼 마일스톤 타임라인 구조

@@ -3,7 +3,7 @@ type: Project Overview
 title: Project Overview
 description: DevArchive의 목적, 사용자 흐름, 문서 정책 요약.
 tags: ["project", "overview", "astro"]
-timestamp: "2026-07-21T00:00:00+09:00"
+timestamp: "2026-11-22T00:00:00+09:00"
 ---
 
 # Project Overview
@@ -33,7 +33,7 @@ DevArchive는 Astro로 구성된 정적 개발 아카이브 사이트다. 홈, �
 
 - 홈의 집중된 히어로 CTA와 최신 아티클·대표 프로젝트 카드에서 Articles와 Projects로 이동한다.
 - 아티클 목록에서 피드/그리드 뷰를 전환하고 카테고리로 필터링한다.
-- 아티클 상세에서 본문, 좌측 토픽, 우측 목차를 함께 탐색한다.
+- 아티클 상세에서 본문과 우측 목차를 함께 탐색한다.
 - 프로젝트 목록에서 카드형 프로젝트를 확인하고 프로젝트 상세 기록으로 이동한다.
 - 소개 페이지에서 이력, 기술 스택, 자격 정보를 확인한다.
 

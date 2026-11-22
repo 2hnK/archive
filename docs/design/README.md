@@ -3,7 +3,7 @@ type: Design System Index
 title: Design System
 description: DevArchive 디자인 시스템 문서의 읽기 순서와 반복 UI 패턴.
 tags: ["design", "index", "visual-language"]
-timestamp: "2026-11-12T00:00:00+09:00"
+timestamp: "2026-11-22T00:00:00+09:00"
 ---
 
 # Design System
@@ -27,8 +27,6 @@ timestamp: "2026-11-12T00:00:00+09:00"
 - `src/styles/global.css`: 색상 변수, 글래스 유틸리티, prose, reveal, editorial list의 기준
 - `src/layouts/BaseLayout.astro`: 전역 폰트, 테마, 내비게이션, 푸터 구조
 - `src/components/Navbar.astro`: 고정 글래스 내비게이션과 sliding highlight
-- `src/components/ArticleCard.astro`: 아티클 카드 hover와 이미지 처리
-- `src/components/TopicsSidebar.astro`: 카테고리 계층, active state, blue 상태색
 - `src/components/Icon.astro`: 인라인 SVG 아이콘
 - `src/components/Footer.astro`: 화면 폭 전체의 얇은 글래스 footer band
 - `src/pages/about.astro`: 통합 glass register, sticky rail, 현재 섹션 강조의 기준 페이지

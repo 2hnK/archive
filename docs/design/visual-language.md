@@ -24,7 +24,7 @@ timestamp: "2026-11-22T00:00:00+09:00"
 
 ## Interaction Characteristics
 
-- 내비게이션과 토픽 목록은 sliding highlight를 사용한다.
+- 내비게이션과 목차는 sliding highlight를 사용한다.
 - 리스트 hover는 배경 반전, 좌우 padding 변화, arrow rotation으로 반응한다.
 - 카드 hover는 제목 강조색, 이미지 scale, 경계/그림자 변화로 반응한다.
 - About의 register/directory hover는 hairline, 옅은 배경, 1~2px 이동만 사용한다.
@@ -34,7 +34,7 @@ timestamp: "2026-11-22T00:00:00+09:00"
 
 ## Page Hero
 
-사이트의 유일한 사진은 `public/images/night-cat-wide.webp`(밤거리 연석 위의 검은 고양이)다. 메인 탭(Articles, Projects, About)은 공통 컴포넌트 `PageHero`로 같은 사진 헤더를 쓰고 제목만 바꾼다. 아티클·프로젝트 상세 페이지는 읽기에 집중하도록 사진 헤더를 두지 않는다.
+사진은 직접 찍은 세로 사진(밤거리 연석 위의 검은 고양이) 하나에서 나온다. 홈은 세로 원본(`night-cat-portrait-*.webp`)을 그대로 쓰고, 탭 헤더는 원본을 가로로 확장해 사진 전체 분위기를 담은 이미지(`night-cat-wide.webp`, 1672×941)를 추가 확대 없이 쓴다. 메인 탭(Articles, Projects, About)은 공통 컴포넌트 `PageHero`로 같은 사진 헤더를 쓰고 제목만 바꾼다. 아티클·프로젝트 상세 페이지는 읽기에 집중하도록 사진 헤더를 두지 않는다.
 
 - 라이트·다크 모두 같은 헤더를 쓴다. 다크 모드에서는 사진 밝기를 82%로 낮춰 주변 배경과 이어지게 한다.
 - 데스크톱·태블릿: 라벨(번호 — 이름), 제목, 부제를 사진 아래쪽 왼쪽에 본문 칼럼 시작선에 맞춰 얹고, 아래쪽을 어둡게 깔아 읽히게 한다. 사진은 1.18배로 키워 왼쪽 기준으로 놓아 고양이가 제목 오른쪽에 온다.
@@ -45,8 +45,7 @@ timestamp: "2026-11-22T00:00:00+09:00"
 
 ## Source Patterns
 
-- sliding highlight: `Navbar.astro`, `TopicsSidebar.astro`
-- 카드 이미지 scale: `ArticleCard.astro`, 아티클 목록 feed 카드
+- sliding highlight: `Navbar.astro`, 아티클 상세 목차
 - reveal motion: `global.css`의 `.reveal-up`
 - editorial list hover: `global.css`의 `.editorial-list-item`
 - About section state: `about.astro`의 `about-section-active`

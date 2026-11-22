@@ -57,16 +57,6 @@ timestamp: "2026-11-22T00:00:00+09:00"
 - sliding highlight, active indicator, hover 배경에 사용
 - nav, category, toc, toggle 같은 상태성 UI에 적합
 
-## Article Card
-
-`src/components/ArticleCard.astro`
-
-- 피드 카드와 같은 `glass-panel` 컨테이너와 큰 곡률을 사용한다.
-- 내부 이미지는 한 단계 작은 곡률로 분리하고, 이미지 또는 카테고리 기반 placeholder를 표시한다.
-- 카테고리, 날짜, 제목, 설명 순서로 구성한다.
-- 하단 hairline 위에 subcategory와 `Read Article` 링크를 배치한다.
-- 제목 hover 시 accent color, 이미지 hover 시 미세한 scale을 적용한다.
-
 ## Page Hero
 
 `src/components/PageHero.astro`
@@ -121,14 +111,12 @@ timestamp: "2026-11-22T00:00:00+09:00"
 - `prefers-reduced-motion`에서는 AnimatedContent 이동, 프로필 틸트를 멈추고 정적인 최종 형태를 제공한다.
 - 새 React Bits 효과는 기존 island로 해결할 수 없는 이유와 결정 문서 갱신 없이 추가하지 않는다.
 
-## Topics Sidebar
+## Category Tabs
 
-`src/components/TopicsSidebar.astro`
+`src/pages/index.astro`의 `.mobile-cat-filter`
 
-- 카테고리/서브카테고리 계층 목록
-- active state는 `#1e66f5`, dark mode는 `#89b4fa`
-- `custom-glass-highlight`로 현재 항목과 hover 항목을 표시
-- `reveal-up`과 `stagger-1`을 사용해 본문과 같은 진입 리듬 유지
+- 아티클 목록 위의 카테고리 필터. 이름 옆에 글 수를 작게 표시한다.
+- active state는 `custom-glass-highlight`와 `#1e66f5`(다크 `#89b4fa`), 비활성은 60% 불투명도.
 
 
 ## Pagination

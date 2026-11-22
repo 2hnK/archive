@@ -3,7 +3,7 @@ type: Design Reference
 title: Color System
 description: DevArchive의 CSS 변수, 테마 팔레트, 상태색 사용 규칙.
 tags: ["design", "color", "tokens"]
-timestamp: "2026-11-12T00:00:00+09:00"
+timestamp: "2026-11-22T00:00:00+09:00"
 ---
 
 # Color System
@@ -39,7 +39,7 @@ timestamp: "2026-11-12T00:00:00+09:00"
 
 ## Secondary State Colors
 
-토픽, 목차, 뷰 토글, About 마일스톤과 공통 hover 상태에는 같은 블루 계열이 사용된다.
+카테고리 탭, 목차, About 마일스톤과 공통 hover 상태에는 같은 블루 계열이 사용된다.
 
 - Light active blue: `#1e66f5`
 - Dark active blue: `#89b4fa`
