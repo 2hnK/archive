@@ -83,7 +83,7 @@ import PageHero from "../components/PageHero.astro";
       
       <!-- Left Column: Profile Card (상단 여백을 메인콘텐츠 카드 윗선과 수평 일치) -->
       <div class="w-full min-w-0 xl:ml-auto flex justify-center xl:justify-end h-full">
-        <aside class="w-full max-w-[240px] xl:sticky xl:top-28 xl:pt-[6.5rem] self-start">
+        <aside class="w-full max-w-[240px] xl:sticky xl:top-28 xl:pt-[3.25rem] self-start">
           <AnimatedContent client:load distance={32} duration={0.85}>
             <div class="about-profile-card w-full px-4 py-2 flex flex-col items-center">
               <!-- 1. Pure Circular Avatar -->
@@ -148,12 +148,12 @@ import PageHero from "../components/PageHero.astro";
         <section class="relative w-full" id="milestones">
           <AnimatedContent client:load distance={32} duration={0.85}>
             <!-- Page Editorial Header -->
-            <div class="mb-8 md:mb-10 reveal-up">
-              <h2 class="text-4xl md:text-5xl lg:text-6xl font-serif font-black tracking-tight text-text-color uppercase leading-none">
+            <div class="mb-5 md:mb-6 flex items-baseline justify-between gap-4 reveal-up">
+              <h2 class="text-2xl md:text-[1.75rem] font-serif font-bold tracking-tight text-text-color leading-none">
                 Milestones
               </h2>
-              <p class="mt-2 font-sans text-xs sm:text-sm tracking-wide opacity-50 uppercase tracking-[0.16em]">
-                Academic, Institutional & Award Journey
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-text-color opacity-60">
+                Education · Programs · Awards
               </p>
             </div>
 

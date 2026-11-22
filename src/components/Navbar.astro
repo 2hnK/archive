@@ -2,10 +2,10 @@
 import Icon from "./Icon.astro";
 // src/components/Navbar.astro
 const currentPath = Astro.url.pathname;
-const hasHomeHero = ["/", "/project", "/about"].includes(currentPath.replace(/\/$/, "") || "/");
+const hasHomeHero = ["/articles", "/project", "/about"].includes(currentPath.replace(/\/$/, "") || "/");
 
 const navLinks = [
-  { name: "Articles", href: "/" },
+  { name: "Articles", href: "/articles" },
   { name: "Projects", href: "/project" },
   { name: "About", href: "/about" },
 ];
@@ -39,8 +39,7 @@ const navLinks = [
       {
         navLinks.map((link) => {
           const isActive =
-            (link.href === "/" && (currentPath === "/" || currentPath.startsWith("/articles"))) ||
-            (link.href !== "/" && currentPath.startsWith(link.href));
+            currentPath.startsWith(link.href);
           return (
             <a
               class={`nav-link relative z-10 px-5 py-2 flex items-center justify-center transition-colors duration-300 ${
@@ -143,8 +142,7 @@ const navLinks = [
       {
         navLinks.map((link) => {
           const isActive =
-            (link.href === "/" && (currentPath === "/" || currentPath.startsWith("/articles"))) ||
-            (link.href !== "/" && currentPath.startsWith(link.href));
+            currentPath.startsWith(link.href);
           return (
             <a
               href={link.href}
