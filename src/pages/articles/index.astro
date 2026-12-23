@@ -1,3 +1,153 @@
 ---
-return Astro.redirect("/", 301);
+import Icon from "../../components/Icon.astro";
+import PageHero from "../../components/PageHero.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPublishedArticles, formatDate } from "../../lib/content";
+
+// Articles: 카테고리 탭 + 글 목록(날짜 | 제목·설명 | 카테고리) + 페이지 나눔 (필터와 페이지는 아래 스크립트가 처리)
+const articles = await getPublishedArticles();
+const catCounts = articles.reduce<Record<string, number>>((acc, article) => {
+  acc[article.data.category] = (acc[article.data.category] ?? 0) + 1;
+  return acc;
+}, {});
+const categories = Object.keys(catCounts).sort();
+const currentCategory = Astro.url.searchParams.get("cat") || "";
 ---
+
+<BaseLayout title="Articles | DEVARCHIVE" description="백엔드, AI, 네트워크 공부와 개발 과정을 정리한 글 목록">
+  <main class="ed-page" id="articles-page" data-current-cat={currentCategory}>
+    <PageHero label="Writing" title="Articles" lede="공부하고 부딪히며 알게 된 것들을 정리한 글이에요." />
+
+    <div class="ed-wrap mt-10 md:mt-14">
+      <!-- 카테고리 탭 + 현재 글 수 -->
+      <div class="flex items-end justify-between gap-6 border-b border-[var(--hairline-color)] reveal-up">
+        <nav class="ed-tabs" aria-label="카테고리">
+          <a href="/articles" data-filter="" class:list={["ed-tab", { "is-active": !currentCategory }]}>
+            All<sup>{articles.length}</sup>
+          </a>
+          {
+            categories.map((cat) => (
+              <a href={`/articles?cat=${encodeURIComponent(cat)}`} data-filter={cat} class:list={["ed-tab", { "is-active": currentCategory === cat }]}>
+                {cat}
+                <sup>{catCounts[cat]}</sup>
+              </a>
+            ))
+          }
+        </nav>
+        <p class="ed-meta hidden shrink-0 pb-3 sm:block">글 <span id="article-count">{articles.length}</span>개</p>
+      </div>
+
+      <ol class="ed-index" id="article-results">
+        {
+          articles.map((article) => (
+            <li class="article-list-item" data-category={article.data.category}>
+              <a href={`/articles/${article.id}`} class="ed-index-row">
+                <time class="ed-index-date" datetime={article.data.pubDate.toISOString()}>{formatDate(article.data.pubDate)}</time>
+                <span class="ed-index-body">
+                  <span class="ed-index-title">{article.data.title}</span>
+                  <span class="ed-index-desc">{article.data.description}</span>
+                </span>
+                <span class="ed-index-cat">{article.data.category}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <nav id="article-pagination" class="mt-12 flex items-center justify-center gap-2" aria-label="게시물 페이지">
+        <button id="pagination-prev" class="pagination-button" type="button" aria-label="이전 페이지">
+          <Icon name="arrow-left" class="text-[17px]" />
+        </button>
+        <div id="pagination-numbers" class="flex items-center justify-center gap-2"></div>
+        <button id="pagination-next" class="pagination-button" type="button" aria-label="다음 페이지">
+          <Icon name="arrow-right" class="text-[17px]" />
+        </button>
+      </nav>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      const page = document.getElementById("articles-page");
+      if (!page) return;
+
+      const PAGE_SIZE = 10;
+      const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>(".ed-tab[data-filter]"));
+      const items = Array.from(document.querySelectorAll<HTMLElement>(".article-list-item"));
+      const results = document.getElementById("article-results");
+      const count = document.getElementById("article-count");
+      const pagination = document.getElementById("article-pagination");
+      const numbers = document.getElementById("pagination-numbers");
+      const prev = document.getElementById("pagination-prev") as HTMLButtonElement | null;
+      const next = document.getElementById("pagination-next") as HTMLButtonElement | null;
+
+      const params = new URLSearchParams(window.location.search);
+      let category = page.dataset.currentCat || "";
+      let current = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
+
+      const updateUrl = () => {
+        const url = new URL(window.location.href);
+        if (category) url.searchParams.set("cat", category);
+        else url.searchParams.delete("cat");
+        if (current > 1) url.searchParams.set("page", String(current));
+        else url.searchParams.delete("page");
+        window.history.replaceState({}, "", `${url.pathname}${url.search}`);
+      };
+
+      const render = () => {
+        const matching = items.filter((item) => !category || item.dataset.category === category);
+        const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+        current = Math.min(current, totalPages);
+        const start = (current - 1) * PAGE_SIZE;
+
+        items.forEach((item) => (item.hidden = true));
+        matching.slice(start, start + PAGE_SIZE).forEach((item) => (item.hidden = false));
+        if (count) count.textContent = String(matching.length);
+
+        tabs.forEach((tab) => {
+          const active = (tab.dataset.filter || "") === category;
+          tab.classList.toggle("is-active", active);
+          if (active) tab.setAttribute("aria-current", "page");
+          else tab.removeAttribute("aria-current");
+        });
+
+        if (pagination && numbers && prev && next) {
+          pagination.hidden = totalPages <= 1;
+          numbers.replaceChildren(
+            ...Array.from({ length: totalPages }, (_, index) => {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = `pagination-button${index + 1 === current ? " is-active" : ""}`;
+              button.textContent = String(index + 1);
+              button.setAttribute("aria-label", `${index + 1}페이지`);
+              if (index + 1 === current) button.setAttribute("aria-current", "page");
+              button.addEventListener("click", () => goTo(index + 1));
+              return button;
+            }),
+          );
+          prev.disabled = current <= 1;
+          next.disabled = current >= totalPages;
+        }
+        updateUrl();
+      };
+
+      const goTo = (target: number) => {
+        current = target;
+        render();
+        results?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      tabs.forEach((tab) =>
+        tab.addEventListener("click", (event) => {
+          event.preventDefault();
+          category = tab.dataset.filter || "";
+          current = 1;
+          render();
+        }),
+      );
+      prev?.addEventListener("click", () => goTo(current - 1));
+      next?.addEventListener("click", () => goTo(current + 1));
+      render();
+    });
+  </script>
+</BaseLayout>

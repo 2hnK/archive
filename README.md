@@ -27,6 +27,7 @@ DevArchive는 Astro 기반의 정적 개발 아카이브 사이트입니다. 아
 - [설계 결정 기록](docs/decisions/001-design-direction.md)
 - [OKF와 하네스 결정 기록](docs/decisions/002-adopt-okf-and-harness.md)
 - [선택적 React Bits island 결정 기록](docs/decisions/003-selective-react-bits-islands.md)
+- [에디토리얼 리디자인 결정 기록](docs/decisions/005-editorial-redesign.md)
 - [문서와 디자인 검토 기록](docs/reviews/documentation-and-design-review-2026-07-06.md)
 - [최신 문서와 디자인 정합성 검토](docs/reviews/documentation-and-design-review-2026-07-21.md)
 

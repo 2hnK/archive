@@ -1,0 +1,100 @@
+---
+/**
+ * 상세 페이지 목차 (글 상세, 프로젝트 상세 공통).
+ * - variant="aside": 넓은 화면 오른쪽에 붙는 목차. 지금 읽는 위치를 주황 막대로 표시한다.
+ * - variant="inline": 좁은 화면에서 본문 위에 접어 두는 목차.
+ * 스타일은 global.css의 "Detail pages" 참고.
+ */
+interface Heading {
+  slug: string;
+  text: string;
+  depth: number;
+}
+
+interface Props {
+  headings: Heading[];
+  variant: "aside" | "inline";
+}
+
+const { headings, variant } = Astro.props;
+const items = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+---
+
+{
+  items.length > 0 &&
+    (variant === "aside" ? (
+      <nav class="ed-toc" aria-label="목차">
+        <p class="ed-meta mb-3">Contents</p>
+        <ol>
+          {items.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`} data-toc-slug={heading.slug} class:list={["ed-toc-link", { "is-sub": heading.depth === 3 }]}>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    ) : (
+      <details class="ed-toc-inline">
+        <summary>
+          <span>목차</span>
+          <span class="ed-meta">{items.length}</span>
+        </summary>
+        <ol>
+          {items.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`} class:list={["ed-toc-link", { "is-sub": heading.depth === 3 }]}>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    ))
+}
+
+<script>
+  // 지금 읽는 제목을 목차에 표시하고, 목차를 누르면 내비게이션 높이만큼 띄워서 이동한다
+  document.addEventListener("astro:page-load", () => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".ed-toc-link"));
+    if (links.length === 0) return;
+    const controller = new AbortController();
+    const OFFSET = 96;
+
+    links.forEach((link) =>
+      link.addEventListener(
+        "click",
+        (event) => {
+          const id = decodeURIComponent(link.hash.slice(1));
+          const target = document.getElementById(id);
+          if (!target) return;
+          event.preventDefault();
+          window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - OFFSET, behavior: "smooth" });
+          history.replaceState(null, "", `#${id}`);
+          link.closest("details")?.removeAttribute("open");
+        },
+        { signal: controller.signal },
+      ),
+    );
+
+    const spyLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-slug]"));
+    const targets = spyLinks
+      .map((link) => document.getElementById(link.dataset.tocSlug ?? ""))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const update = () => {
+      let current = targets[0]?.id;
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top - OFFSET - 40 <= 0) current = target.id;
+      }
+      spyLinks.forEach((link) => link.classList.toggle("is-active", link.dataset.tocSlug === current));
+    };
+
+    if (targets.length > 0) {
+      update();
+      window.addEventListener("scroll", update, { passive: true, signal: controller.signal });
+    }
+    document.addEventListener("astro:before-swap", () => controller.abort(), { once: true });
+  });
+</script>

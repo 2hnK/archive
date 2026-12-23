@@ -1,41 +1,18 @@
 ---
-// src/components/Footer.astro
+import Icon from "./Icon.astro";
+// 사이트 아래: 옅은 선 위 한 줄 — 저작권 | 이메일, 맨 위로. 메뉴와 GitHub·Instagram은 위 내비게이션에 있다.
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="site-footer mt-20 w-full md:mt-24">
-  <div class="site-footer-panel glass-panel w-full rounded-none px-6 py-5 md:px-10">
-    <div class="site-footer-shell mx-auto w-full max-w-[1700px]">
-      <div class="site-footer-main">
-        <div class="site-footer-primary">
-          <div class="site-footer-brand-column max-w-sm">
-            <a href="/" class="site-footer-brand">DEVARCHIVE</a>
-          </div>
-
-          <nav aria-label="Footer navigation">
-            <ul class="flex flex-wrap gap-x-5 gap-y-2">
-              <li><a href="/" class="site-footer-link">Articles</a></li>
-              <li><a href="/project" class="site-footer-link">Projects</a></li>
-              <li><a href="/about" class="site-footer-link">About</a></li>
-            </ul>
-          </nav>
-
-          <div class="flex flex-wrap gap-x-5 gap-y-2">
-            <a href="mailto:kimgh921@gmail.com" class="site-footer-link">Email</a>
-            <a href="https://github.com/2hnk" target="_blank" rel="noopener noreferrer" class="site-footer-link site-footer-link--github">GitHub</a>
-            <a href="https://www.instagram.com/__kimjihun" target="_blank" rel="noopener noreferrer" class="site-footer-link site-footer-link--instagram">Instagram</a>
-          </div>
-        </div>
-
-        <div class="site-footer-meta">
-          <div class="site-footer-meta-copy">
-            <span>© {currentYear} Kim Jihun</span>
-          </div>
-          <button type="button" data-back-to-top class="site-footer-back">
-            Back to top
-            <span class="site-footer-back-icon"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></span>
-          </button>
-        </div>
+<footer class="site-footer">
+  <div class="ed-wrap">
+    <div class="site-footer-row">
+      <span>© {currentYear} Kim Jihun</span>
+      <div class="site-footer-actions">
+        <a href="mailto:kimgh921@gmail.com" class="site-footer-link">Email</a>
+        <button type="button" data-back-to-top class="site-footer-link">
+          맨 위로 <Icon name="arrow-up" class="text-[13px]" />
+        </button>
       </div>
     </div>
   </div>

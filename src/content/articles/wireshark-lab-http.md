@@ -4,10 +4,9 @@ title: "Wireshark Lab: HTTP"
 description: "HTTP 프로토콜의 기본적인 작동 원리와 메시지 형식을 Wireshark를 통해 탐구."
 category: "Network"
 subcategory: "Wireshark Lab"
-date: 2026-03-23
-timestamp: "2026-07-06T00:00:00+09:00"
+pubDate: 2026-03-23
+updatedDate: 2026-07-06
 imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=2000"
-isFeatured: false
 ---
 
 입문 실습에서 Wireshark 패킷 스니퍼를 가볍게 경험해 보았으니, 이제 Wireshark를 사용하여 실제 작동 중인 프로토콜을 조사할 준비가 되었습니다. 이번 실습에서는 **HTTP 프로토콜**의 여러 측면을 탐구합니다: 기본적인 GET/응답 상호작용, HTTP 메시지 형식, 대용량 HTML 파일 검색, 객체가 포함된 HTML 파일 검색, 그리고 HTTP 인증과 보안에 대해 알아봅니다. 실습을 시작하기 전에 교재의 2.2절을 복습하는 것이 좋습니다.

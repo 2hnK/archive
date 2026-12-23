@@ -3,7 +3,7 @@ type: Agent Instructions
 title: AGENTS.md
 description: DevArchive에서 AI 에이전트가 따라야 하는 작업, 문서, 디자인 규칙.
 tags: ["agent", "instructions", "design", "documentation"]
-timestamp: "2026-07-21T00:00:00+09:00"
+timestamp: "2026-11-12T00:00:00+09:00"
 ---
 
 # AGENTS.md
@@ -36,21 +36,20 @@ AI 에이전트는 DevArchive의 정적 Astro 구조와 현재 디자인 언어�
 
 작업 유형에 따라 다음 문서를 추가로 읽는다.
 
-- UI·CSS·페이지 디자인: `docs/design/README.md`의 읽기 순서와 `docs/decisions/001-design-direction.md`
-- React island·React Bits: `docs/decisions/003-selective-react-bits-islands.md`
+- UI·CSS·페이지 디자인: `docs/design/README.md`의 읽기 순서와 `docs/decisions/005-editorial-redesign.md`
 - 문서 생성·정책 변경: `docs/knowledge-format.md`
-- 콘텐츠 컬렉션: `src/content.config.ts`와 가장 가까운 기존 Markdown 콘텐츠
+- 콘텐츠 컬렉션: `src/content.config.ts`, `src/lib/content.ts`와 가장 가까운 기존 Markdown 콘텐츠 (아티클 `src/content/articles/`, 프로젝트 `src/content/projects/`)
 
 코드나 현재 화면에서 확인할 수 있는 내용은 사용자에게 다시 묻지 않는다. 결과를 크게 바꾸는 모호함만 질문한다.
 
 ## Current Design Baseline
 
-- 기본 방향은 에디토리얼 타이포그래피, 절제된 글래스모피즘, 고대비 라이트·다크 테마, 제한적인 블루 accent다.
-- 블루는 현재 상태, hairline, 링크, 작은 hover에 사용한다. 큰 배경 면이나 페이지별 독립 팔레트로 확장하지 않는다.
-- 관련 항목은 여러 개의 작은 카드보다 하나의 큰 글래스 패널 안에서 내부 hairline으로 나누는 방식을 먼저 검토한다.
-- About은 현재 에디토리얼 글래스 페이지의 기준 구현이다. sticky section rail, 현재 섹션만 파란 번호, 통합 register/directory 패턴을 참고한다.
-- Footer는 큰 둥근 카드가 아니라 화면 좌우에 맞닿는 낮은 글래스 밴드다.
-- React Bits는 About의 `BlurText`, `AnimatedContent` island로 제한한다. 다른 페이지에 확대하려면 기존 CSS 모션으로 해결할 수 없는 이유와 결정 문서 갱신이 필요하다.
+- 기본 방향은 가벼운 에디토리얼 블로그 구성, Pretendard 한 서체, 흰 바탕(다크: 차가운 검정), 따뜻한 주황 포인트 하나다. 세리프는 DEVARCHIVE 로고에만 쓴다.
+- 주황은 제목 끝 점, 번호, 작은 라벨, 현재 상태에 쓴다. 넓은 면이나 새 포인트 색으로 확장하지 않는다.
+- 구획은 카드나 굵은 선이 아니라 옅은 1px 선과 여백으로 나눈다. 글래스 카드, blur, 그림자를 새로 만들지 않는다.
+- 홈은 블로그 입구다. 맨 위 계절 이미지(오른쪽 아래에 좋아하는 시 두 줄), 최근 글, GitHub 잔디만 두고, 자기소개는 About, 프로젝트는 Projects 탭에서 한다. 푸터는 저작권·Email·맨 위로 한 줄이다.
+- 상단 내비게이션은 리디자인 전 디자인을 그대로 유지한다.
+- React island는 쓰지 않는다. 모션은 전역 `reveal-up`과 CSS hover로 해결한다.
 - 브랜드·자격 로고는 식별성이 목적이므로 원색을 상시 사용할 수 있다. 일반 UI accent 규칙과 혼동하지 않는다.
 - 흔들림, 반복 반짝임, 과한 glare, 큰 3D 변형은 사용하지 않는다. hover는 색상·opacity·hairline과 1~2px 이동 또는 약 1% 확대 수준을 우선한다.
 
@@ -60,11 +59,10 @@ AI 에이전트는 DevArchive의 정적 Astro 구조와 현재 디자인 언어�
 - 기존 패턴으로 해결할 수 있으면 같은 클래스 조합, 여백, 곡률, 타이포그래피 위계를 우선 사용한다.
 - 새로운 색상이나 시각적 강조가 필요하면 먼저 `docs/design/color-system.md`의 기존 변수와 상태색으로 해결할 수 있는지 확인한다.
 - 기존 패턴으로 부족한 경우에는 현재 디자인 톤과 어울리는 범위에서 새 변형을 만들 수 있다.
-- 새 변형을 만들 때는 기존 `glass-panel`, `glass-pill`, `custom-glass-highlight`, `editorial-list`, `reveal-up`, `prose`의 역할과 시각 언어를 참고한다.
-- 페이지마다 독립적인 스타일을 만들기보다, 기존 에디토리얼/글래스/고대비 방향 안에서 화면 목적에 맞게 조정한다.
-- `glass-panel`은 콘텐츠를 묶는 표면으로 사용한다. 글래스 카드 안에 같은 위계의 카드를 반복 중첩하지 않는다.
+- 새 변형을 만들 때는 `global.css`의 "Editorial" 블록(`.ed-*`), `reveal-up`, `prose`의 역할과 시각 언어를 참고한다.
+- 페이지마다 독립적인 스타일을 만들기보다, 에디토리얼 방향 안에서 화면 목적에 맞게 조정한다.
 - 애니메이션과 장식 요소는 기존 hover, opacity, 짧은 translate/scale, sliding highlight 흐름과 자연스럽게 이어지도록 설계한다.
-- 큰 제목은 세리프 기반의 에디토리얼 톤을 우선하고, 메타 정보와 UI 라벨은 작은 산세리프 대문자 스타일을 우선 검토한다.
+- 큰 제목은 굵은 산세리프(800)와 좁은 자간, 메타 정보와 UI 라벨은 작은 대문자(`.ed-kicker`, `.ed-meta`)를 우선 검토한다.
 
 ## Code Modification Rules
 
@@ -99,10 +97,9 @@ AI 에이전트는 DevArchive의 정적 Astro 구조와 현재 디자인 언어�
 ## New Page And Component Rules
 
 - 새 페이지는 `BaseLayout.astro`를 기본 레이아웃으로 사용한다.
-- 상단 여백은 고정 내비게이션과 충돌하지 않도록 기존 `pt-[18vh]`, `pt-[20vh]`, `pt-32` 계열을 참고한다.
-- 콘텐츠 중심 폭은 본문형 페이지에서 `max-w-[900px]`, 넓은 인덱스 페이지에서 `max-w-[1700px]` 또는 `max-w-7xl` 계열을 먼저 검토한다.
-- 카드형 콘텐츠는 `glass-panel`과 기존 반경 계열을 먼저 검토하고, 관련 데이터가 반복되면 단일 패널+내부 구분선 구조도 함께 검토한다. 태그/필터/토글은 `glass-pill` 계열을 먼저 검토한다.
-- 목록형 콘텐츠는 `editorial-list`와 `editorial-list-item` 패턴이 맞는지 우선 판단한다.
+- 상단 여백과 폭은 `.ed-page`(고정 내비게이션 아래 여백)와 `.ed-wrap`(최대 1180px)을 쓴다. 긴 본문은 `.ed-prose`(46rem)다.
+- 머리는 `PageHero`, 섹션은 `.ed-section-head`, 탭은 `.ed-tab`을 먼저 검토한다.
+- 목록형 콘텐츠는 `.ed-index`(날짜·제목·분류 글 목록) 또는 `.ed-spread`(이미지형)가 맞는지 우선 판단한다.
 - 새 인터랙션은 기존 hover, opacity, translate, scale, sliding highlight 흐름과 같은 속도감과 밀도를 유지한다.
 - 기존 패턴으로 표현하기 어려운 새 기능은 현재 디자인 원칙을 유지하는 선에서 새 구조를 만들 수 있다.
 

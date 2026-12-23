@@ -1,0 +1,21 @@
+---
+/**
+ * 목록 탭(Articles, Projects, About) 공통 머리: 작은 라벨, 제목, 한두 문장 소개.
+ * 스타일은 global.css의 "Editorial"(.page-hero-title, .page-hero-lede) 참고.
+ */
+interface Props {
+  /** 제목 위 작은 라벨, 예: "Writing" */
+  label: string;
+  title: string;
+  /** 제목 아래 한두 문장 소개 */
+  lede?: string;
+}
+
+const { label, title, lede } = Astro.props;
+---
+
+<header class="page-hero ed-wrap reveal-up">
+  <p class="ed-kicker">{label}</p>
+  <h1 class="page-hero-title">{title}<span class="ed-dot">.</span></h1>
+  {lede && <p class="page-hero-lede">{lede}</p>}
+</header>

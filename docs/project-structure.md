@@ -3,7 +3,7 @@ type: Project Structure
 title: Project Structure
 description: DevArchive 저장소의 주요 디렉터리와 Astro 소스 구조.
 tags: ["structure", "astro", "docs"]
-timestamp: "2026-07-22T00:00:00+09:00"
+timestamp: "2026-11-22T00:00:00+09:00"
 ---
 
 # Project Structure
@@ -29,34 +29,36 @@ timestamp: "2026-07-22T00:00:00+09:00"
 - `src/pages/`: 라우트 단위 Astro 페이지
 - `src/pages/articles/`: 아티클 목록과 상세 라우트
 - `src/pages/project/`: 프로젝트 상세 라우트
-- `src/components/`: 내비게이션, 푸터, 카드, 토픽 사이드바 등 재사용 컴포넌트
-- `src/components/react-bits/`: About에서만 선택적으로 hydration하는 React interaction island
+- `src/components/`: 내비게이션, 푸터, 페이지 머리(`PageHero`), 목차(`Toc`), GitHub 잔디(`GithubActivity`), 아이콘 등 재사용 컴포넌트
 - `src/layouts/`: 공통 HTML 구조와 전역 스타일 로딩
 - `src/styles/global.css`: Tailwind 설정, 디자인 토큰, 공통 컴포넌트 스타일
 - `src/content/articles/`: Markdown 아티클 콘텐츠
+- `src/content/projects/`: Markdown 프로젝트 콘텐츠
+- `src/lib/content.ts`: 발행 콘텐츠 조회(`draft` 제외, 정렬)와 날짜 포맷 헬퍼
 - `src/assets/`: 로고와 이미지 자산
 
 ## Layouts
 
-`src/layouts/BaseLayout.astro`가 현재 사이트의 기본 레이아웃이다. Google Fonts, Material Symbols, 전역 CSS, 테마 적용 스크립트, `Navbar`, 화면 폭 전체의 `Footer`를 포함한다.
+`src/layouts/BaseLayout.astro`가 현재 사이트의 기본 레이아웃이다. Google Fonts(로고용 Newsreader, 코드용 IBM Plex Mono), Pretendard 동적 서브셋, 전역 CSS, 테마 적용 스크립트, 전역 `reveal-up` 스크립트, `Navbar`, `Footer`를 포함한다. 페이지별 글꼴 등은 `slot="head"`로 `<head>`에 넣는다(홈의 시 명조).
 
-`src/layouts/Layout.astro`는 Astro 기본 템플릿에 가까운 레이아웃이며, 현재 주요 페이지의 디자인 기준은 아니다. 새 페이지는 특별한 이유가 없으면 `BaseLayout.astro`를 사용한다.
+새 페이지는 `BaseLayout.astro`를 사용한다. 아이콘은 아이콘 폰트 대신 `src/components/Icon.astro`의 인라인 SVG를 사용한다.
 
 ## Pages
 
-- `/`: 큰 에디토리얼 히어로와 Articles/Works 목록
-- `/articles`: 아티클 피드/그리드 목록, 카테고리 필터, 토픽 사이드바
-- `/articles/[slug]`: 아티클 상세, 본문 카드, 좌측 토픽, 우측 목차
-- `/project`: 프로젝트 카드 목록
-- `/project/[slug]`: 프로젝트 상세 기록
-- `/about`: 소개, 이력, 기술 스택, 자격 정보를 에디토리얼 글래스 register로 구성한 기준 페이지
-- `/write`, `/write-project`, `/snippets`: 작성/보조/실험 성격의 정적 도구 페이지
+- `/`: 홈 (겨울 이미지, 최근 글, GitHub 잔디)
+- `/articles`: 아티클 목록, 카테고리 탭 필터
+- `/articles/[slug]`: 아티클 상세, 읽기 폭 본문, 우측 목차
+- `/project`: 프로젝트 최신순 카드 목록
+- `/project/[slug]`: 프로젝트 상세 기록 (`src/content/projects/*.md`에서 생성)
+- `/about`: 자기소개, 프로필, 이력
 
 ## Content
 
 아티클은 `src/content/articles/` 아래 Markdown 파일로 관리한다. 이미지는 아티클 하위 `images/` 폴더에 둔다. 프로젝트에서 파생된 기술 글은 아티클 frontmatter의 `projects` 배열에 프로젝트 slug를 기록해 양쪽 상세 화면에서 관계를 표시한다.
 
-아티클 Markdown도 OKF `type` frontmatter를 갖지만, 렌더링에 필요한 필드는 `src/content.config.ts`의 Astro content collection 스키마를 따른다.
+프로젝트는 `src/content/projects/` 아래 Markdown 파일 하나가 상세 페이지 하나가 된다. frontmatter에는 목록 카드 이미지(`cover`), 상세 상단 이미지(`heroImage`), 태그, 기간·팀·역할·링크, 화면 갤러리(`screenshots`)를 두고 본문에는 서술을 쓴다. 파일명이 slug다. 현재 프로젝트는 리딩브릿지(`reading-bridge`), 숨길(`soomgil`), 아이리드(`iread`), 띱(`dib`)이며, 각 파일에 작성 양식이 들어 있다. 커버는 `public/images/projects/{slug}/cover.webp`(각 프로젝트 저장소 README·디자인 자료에서 가져옴)이고, 리딩브릿지만 임시 커버(`reading-bridge-cover.svg`)다.
+
+아티클과 프로젝트 Markdown도 OKF `type` frontmatter를 갖지만, 렌더링에 필요한 필드는 `src/content.config.ts`의 Astro content collection 스키마를 따른다.
 
 ## Scripts
 
