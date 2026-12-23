@@ -9,7 +9,7 @@ interface Props {
   description?: string;
 }
 
-const { title = "DevArchive", description = "예술적이고 창의적인 개발 기록" } = Astro.props;
+const { title = "DEVARCHIVE", description = "백엔드 개발자 김지훈의 프로젝트와 기술 기록" } = Astro.props;
 ---
 
 <!DOCTYPE html>
@@ -23,7 +23,8 @@ const { title = "DevArchive", description = "예술적이고 창의적인 개발
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;0,6..72,800;1,6..72,600;1,6..72,700&family=Noto+Serif+KR:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,700&display=swap" rel="stylesheet" />
+    <slot name="head" />
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <ClientRouter />
     <noscript>
@@ -62,5 +63,23 @@ const { title = "DevArchive", description = "예술적이고 창의적인 개발
       <slot />
     </div>
     <Footer />
+    <script>
+      // 화면에 들어온 .reveal-up 요소를 부드럽게 나타낸다 (모든 페이지 공통)
+      let revealObserver: IntersectionObserver | null = null;
+      document.addEventListener("astro:page-load", () => {
+        revealObserver?.disconnect();
+        revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("active");
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: "0px 0px -40px 0px", threshold: 0.08 },
+        );
+        document.querySelectorAll(".reveal-up:not(.active)").forEach((el) => revealObserver?.observe(el));
+      });
+    </script>
   </body>
 </html>

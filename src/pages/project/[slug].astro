@@ -1,855 +1,172 @@
 ---
 import Icon from "../../components/Icon.astro";
+import Toc from "../../components/Toc.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import { render } from "astro:content";
 import { getPublishedArticles, getPublishedProjects, formatDate } from "../../lib/content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
   const projects = await getPublishedProjects();
-  return projects.map((entry) => ({
+  return projects.map((entry, index) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prev: index > 0 ? projects[index - 1] : null,
+      next: index + 1 < projects.length ? projects[index + 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
-const project = { ...entry.data, slug: entry.id, image: entry.data.heroImage ?? entry.data.cover };
-const { Content, headings: contentHeadings } = await render(entry);
-const projectScreenshots = project.screenshots ?? [];
-const relatedArticles = (await getPublishedArticles()).filter((article) =>
-  article.data.projects.includes(project.slug),
-);
+const { entry, prev, next } = Astro.props;
+const project = entry.data;
+const { Content, headings } = await render(entry);
+const heroImage = project.heroImage ?? project.cover;
+const relatedArticles = (await getPublishedArticles()).filter((article) => article.data.projects.includes(entry.id));
 
-// TOC Headings 파싱 및 본문 <h2>에 id 부여
-interface TocHeading {
-  slug: string;
-  text: string;
-  depth: number;
-}
+// 상단 요약 칸: 값이 있는 것만 보여 준다
+const facts = [
+  { label: "기간", value: project.period },
+  { label: "팀", value: project.team },
+  { label: "역할", value: project.role },
+].filter((fact) => Boolean(fact.value));
 
-const headings: TocHeading[] = [
-  {
-    slug: "overview",
-    text: "Overview",
-    depth: 2,
-  },
+const tocHeadings = [
+  ...headings,
+  ...(project.screenshots.length > 0 ? [{ slug: "screens", text: "화면", depth: 2 }] : []),
+  ...(relatedArticles.length > 0 ? [{ slug: "related-articles", text: "관련 글", depth: 2 }] : []),
 ];
-
-if (projectScreenshots.length > 0) {
-  headings.push({
-    slug: "interface-walkthrough",
-    text: "Interface Walkthrough",
-    depth: 2,
-  });
-}
-
-contentHeadings
-  .filter((heading) => heading.depth === 2)
-  .forEach((heading) => headings.push({ slug: heading.slug, text: heading.text, depth: 2 }));
-
-if (relatedArticles.length > 0) {
-  headings.push({
-    slug: "related-articles",
-    text: "Related Articles",
-    depth: 2,
-  });
-}
 ---
 
 <BaseLayout title={`${project.title} | DEVARCHIVE`} description={project.description}>
-  <main class="w-full min-h-screen pt-32 md:pt-36 pb-32 px-4 sm:px-6 md:px-8 xl:px-4">
-    <div
-      class="mx-auto w-full max-w-[1700px] grid grid-cols-1 xl:grid-cols-[1fr_minmax(0,900px)_1fr] gap-x-8 gap-y-16 relative"
-    >
-      <!-- 1. Left Spacer (Empty 1fr to ensure the 900px content is perfectly centered) -->
-      <div class="hidden xl:block w-full min-w-0" aria-hidden="true"></div>
+  <main class="ed-page">
+    <header class="ed-wrap reveal-up">
+      <a href="/project" class="ed-back"><Icon name="arrow-left" class="text-[14px]" /> Projects</a>
+      <p class="ed-meta mt-8">{project.year} · Project</p>
+      <h1 class="page-hero-title">{project.title}<span class="ed-dot">.</span></h1>
+      <p class="page-hero-lede">{project.description}</p>
 
-      <!-- 2. Center Column (900px Project Detail) -->
-      <div class="w-full max-w-[900px] mx-auto min-w-0 transition-opacity duration-500 relative">
-        <!-- Editorial Header -->
-        <header id="overview" class="mb-12 reveal-up stagger-1">
-          <div class="flex flex-wrap items-center gap-2 mb-6">
-            <span
-              class="glass-pill px-4 py-1 text-[10px] font-bold border border-text-color/10 opacity-60 uppercase tracking-widest"
-              >{project.year} Edition</span
-            >
-          </div>
-
-          <h1
-            class="text-4xl sm:text-6xl md:text-7xl font-serif font-black tracking-tighter leading-[0.95] mb-4 break-keep reveal-up stagger-2"
-          >
-            {project.title}
-          </h1>
-
-          <div class="reveal-up stagger-3">
-            <p
-              class="text-base sm:text-lg md:text-xl font-sans font-medium opacity-80 leading-relaxed tracking-tight break-keep py-1 border-l-4 border-accent-color pl-4 sm:pl-5"
-            >
-              {project.description}
-            </p>
-          </div>
-
-          {
-            (project.period || project.team || project.role || project.links.length > 0) && (
-              <dl class="project-summary mt-8 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-text-color/10 pt-6 sm:grid-cols-2 reveal-up stagger-3">
-                {project.period && (
-                  <div>
-                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40">Period</dt>
-                    <dd class="mt-1 text-sm font-medium">{project.period}</dd>
-                  </div>
-                )}
-                {project.team && (
-                  <div>
-                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40">Team</dt>
-                    <dd class="mt-1 text-sm font-medium">{project.team}</dd>
-                  </div>
-                )}
-                {project.role && (
-                  <div class="sm:col-span-2">
-                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40">Role</dt>
-                    <dd class="mt-1 text-sm font-medium leading-relaxed break-keep">{project.role}</dd>
-                  </div>
-                )}
-                {project.links.length > 0 && (
-                  <div class="sm:col-span-2">
-                    <dt class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40">Links</dt>
-                    <dd class="mt-2 flex flex-wrap gap-2">
-                      {project.links.map((link) => (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="glass-pill inline-flex items-center gap-1.5 border border-text-color/10 px-3 py-1 text-xs font-semibold transition-colors hover:border-accent-color/40 hover:text-accent-color"
-                        >
-                          {link.label}
-                          <Icon name="arrow-right" class="text-[13px] -rotate-45" />
-                        </a>
-                      ))}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            )
-          }
-        </header>
-
-      <!-- Hero Gallery Frame -->
-      <section class="mb-16 reveal-up stagger-4">
-        <div
-          class="relative overflow-hidden rounded-[2.2rem] md:rounded-[3rem] border border-black/10 dark:border-white/10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.2)] dark:shadow-[0_45px_100px_-20px_rgba(0,0,0,0.65)] bg-black/5 flex items-center justify-center transition-all duration-700 hover:shadow-accent-color/5"
-        >
-          <img
-            src={project.image}
-            alt={project.title}
-            class="w-full h-full object-cover grayscale-[0.3] hover:grayscale-0 scale-105 hover:scale-100 transition-all duration-1000 ease-out"
-          />
-        </div>
-      </section>
-
-      {
-        projectScreenshots.length > 0 && (
-          <section
-            id="interface-walkthrough"
-            class="mb-24 reveal-up"
-            aria-labelledby="project-screens-title"
-            data-project-gallery
-          >
-            <div class="mb-7 flex items-end justify-between gap-6">
-              <div>
-                <p class="mb-2 font-sans text-[10px] font-black uppercase tracking-[0.3em] opacity-35">
-                  Product Screens
-                </p>
-                <h2
-                  id="project-screens-title"
-                  class="font-serif text-3xl font-bold tracking-tight md:text-4xl"
-                >
-                  Interface Walkthrough
-                </h2>
-              </div>
-
-              <div class="flex shrink-0 items-center gap-2">
-                <span class="mr-1 hidden font-sans text-[9px] font-bold uppercase tracking-[0.18em] tabular-nums opacity-40 sm:inline">
-                  {String(projectScreenshots.length).padStart(2, "0")} Screens
-                </span>
-                <button
-                  type="button"
-                  class="glass-pill inline-flex h-10 w-10 items-center justify-center border border-text-color/10 transition-[border-color,color,opacity] hover:border-accent-color/50 hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color disabled:cursor-not-allowed disabled:opacity-25"
-                  aria-label="이전 프로젝트 화면 보기"
-                  data-gallery-previous
-                >
-                  <Icon name="arrow-left" class="text-[18px]" />
-                </button>
-                <button
-                  type="button"
-                  class="glass-pill inline-flex h-10 w-10 items-center justify-center border border-text-color/10 transition-[border-color,color,opacity] hover:border-accent-color/50 hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color disabled:cursor-not-allowed disabled:opacity-25"
-                  aria-label="다음 프로젝트 화면 보기"
-                  data-gallery-next
-                >
-                  <Icon name="arrow-right" class="text-[18px]" />
-                </button>
-              </div>
+      <dl class="ed-facts">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
             </div>
-
-            <div class="-mx-6 px-6 md:-mx-12 md:px-12 lg:mx-0 lg:px-0">
-              <div
-                class="project-gallery-track flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-2 md:gap-6"
-                data-gallery-track
-                tabindex="0"
-                aria-label={`${project.title} 프로젝트 화면 갤러리`}
-              >
-                {projectScreenshots.map((screen, index) => (
-                  <figure class="w-[82vw] shrink-0 snap-start sm:w-[48%] xl:w-[31.5%]">
-                    <button
-                      type="button"
-                      class="group block w-full cursor-zoom-in overflow-hidden rounded-[1.5rem] border border-black/10 bg-black/[0.025] text-left shadow-[0_18px_45px_-24px_rgba(0,0,0,0.28)] transition-[border-color,transform] duration-500 hover:-translate-y-px hover:border-accent-color/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-color dark:border-white/10 dark:bg-white/[0.025] dark:shadow-[0_22px_55px_-26px_rgba(0,0,0,0.72)] motion-reduce:transform-none motion-reduce:transition-none"
-                      aria-label={`${screen.title} 화면 확대해서 보기`}
-                      data-gallery-open
-                      data-gallery-src={screen.src}
-                      data-gallery-alt={screen.alt}
-                      data-gallery-title={screen.title}
-                      data-gallery-description={screen.description}
-                      data-gallery-width={screen.width}
-                      data-gallery-height={screen.height}
-                    >
-                      <div class="aspect-video overflow-hidden">
-                        <img
-                          src={screen.src}
-                          alt={screen.alt}
-                          width={screen.width}
-                          height={screen.height}
-                          loading="lazy"
-                          decoding="async"
-                          class="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.01] motion-reduce:transform-none motion-reduce:transition-none"
-                        />
-                      </div>
-                    </button>
-                    <figcaption class="mt-4 flex gap-4 border-t border-text-color/10 pt-4">
-                      <span class="font-mono text-[10px] font-bold tabular-nums text-accent-color">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div>
-                        <h3 class="font-serif text-xl font-bold tracking-tight">
-                          {screen.title}
-                        </h3>
-                        <p class="mt-1 max-w-2xl font-sans text-xs leading-relaxed opacity-55 break-keep sm:text-sm">
-                          {screen.description}
-                        </p>
-                      </div>
-                    </figcaption>
-                  </figure>
+          ))
+        }
+        {
+          project.links.length > 0 && (
+            <div>
+              <dt>링크</dt>
+              <dd class="flex flex-wrap gap-x-4 gap-y-1">
+                {project.links.map((link) => (
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" class="ed-text-link text-[14px]">
+                    {link.label} ↗
+                  </a>
                 ))}
-              </div>
+              </dd>
             </div>
+          )
+        }
+        {
+          project.tags.length > 0 && (
+            <div class="ed-facts-wide">
+              <dt>기술</dt>
+              <dd>{project.tags.join(" · ")}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
 
-            <dialog
-              class="project-gallery-dialog m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 text-text-color backdrop:bg-black/70 backdrop:backdrop-blur-sm"
-              aria-labelledby="project-gallery-dialog-title"
-              aria-describedby="project-gallery-dialog-description"
-              data-gallery-dialog
-            >
-              <div class="project-gallery-dialog-surface relative w-[min(94vw,1500px)] overflow-hidden rounded-[1.75rem] border border-white/15 shadow-[0_35px_100px_-24px_rgba(0,0,0,0.72)] backdrop-blur-xl">
-                <div class="project-gallery-dialog-close absolute left-3 top-3 z-20 flex items-center overflow-hidden rounded-full border border-text-color/15 sm:left-5 sm:top-5">
-                  <button
-                    type="button"
-                    class="inline-flex h-10 w-10 items-center justify-center transition-colors hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-color disabled:cursor-not-allowed disabled:opacity-25"
-                    aria-label="이미지 축소"
-                    data-gallery-zoom-out
-                  >
-                    <Icon name="zoom-out" class="text-[19px]" />
-                  </button>
-                  <button
-                    type="button"
-                    class="h-10 min-w-14 border-x border-text-color/10 px-2 font-mono text-[9px] font-bold tabular-nums transition-colors hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-color"
-                    aria-label="이미지 확대 초기화"
-                    data-gallery-zoom-reset
-                  >
-                    <span data-gallery-zoom-value>100%</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="inline-flex h-10 w-10 items-center justify-center transition-colors hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-color disabled:cursor-not-allowed disabled:opacity-25"
-                    aria-label="이미지 확대"
-                    data-gallery-zoom-in
-                  >
-                    <Icon name="zoom-in" class="text-[19px]" />
-                  </button>
-                </div>
+    <figure class="ed-wrap mt-10 reveal-up">
+      <img class="ed-detail-hero" src={heroImage} alt="" decoding="async" />
+    </figure>
 
-                <button
-                  type="button"
-                  class="project-gallery-dialog-close glass-pill absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center border border-text-color/15 transition-[border-color,color] hover:border-accent-color/50 hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color sm:right-5 sm:top-5"
-                  aria-label="확대 화면 닫기"
-                  data-gallery-close
-                >
-                  <Icon name="close" class="text-[20px]" />
-                </button>
+    <div class="ed-wrap ed-read-layout">
+      <article class="min-w-0">
+        {project.archivalNote && <p class="ed-note">{project.archivalNote}</p>}
 
-                <div
-                  class="project-gallery-dialog-viewport relative max-h-[82vh] min-h-[240px] overflow-auto bg-black/[0.035] dark:bg-white/[0.025]"
-                  data-gallery-dialog-viewport
-                >
-                  <button
-                    type="button"
-                    class="project-gallery-dialog-close glass-pill absolute left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-text-color/15 transition-[border-color,color] hover:border-accent-color/50 hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color sm:left-5 sm:h-12 sm:w-12"
-                    aria-label="이전 확대 화면 보기"
-                    data-gallery-dialog-previous
-                  >
-                    <Icon name="arrow-left" class="text-[20px]" />
-                  </button>
+        <div class="xl:hidden">
+          <Toc headings={tocHeadings} variant="inline" />
+        </div>
 
-                  <div
-                    class="flex min-h-[240px] w-max min-w-full items-start justify-center p-3 sm:p-6"
-                    data-gallery-dialog-canvas
-                  >
-                    <img
-                      src={projectScreenshots[0].src}
-                      alt=""
-                      width={projectScreenshots[0].width}
-                      height={projectScreenshots[0].height}
-                      draggable="false"
-                      class="block h-auto max-h-[76vh] w-auto max-w-full cursor-zoom-in object-contain select-none"
-                      data-gallery-dialog-image
-                      data-gallery-zoom-toggle
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    class="project-gallery-dialog-close glass-pill absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-text-color/15 transition-[border-color,color] hover:border-accent-color/50 hover:text-accent-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color sm:right-5 sm:h-12 sm:w-12"
-                    aria-label="다음 확대 화면 보기"
-                    data-gallery-dialog-next
-                  >
-                    <Icon name="arrow-right" class="text-[20px]" />
-                  </button>
-                </div>
-
-                <div class="flex items-start justify-between gap-6 border-t border-text-color/10 px-5 py-4 sm:px-7 sm:py-5">
-                  <div>
-                    <h3
-                      id="project-gallery-dialog-title"
-                      class="font-serif text-xl font-bold tracking-tight sm:text-2xl"
-                      data-gallery-dialog-title
-                    />
-                    <p
-                      id="project-gallery-dialog-description"
-                      class="mt-1 font-sans text-xs leading-relaxed opacity-55 break-keep sm:text-sm"
-                      data-gallery-dialog-description
-                    />
-                  </div>
-                  <span
-                    class="shrink-0 pt-1 font-mono text-[10px] font-bold tabular-nums opacity-40"
-                    aria-live="polite"
-                    data-gallery-dialog-count
-                  >
-                    01 / {String(projectScreenshots.length).padStart(2, "0")}
-                  </span>
-                </div>
-              </div>
-            </dialog>
-          </section>
-        )
-      }
-
-      <!-- Content Narrative Area -->
-      <section class="reveal-up stagger-1">
-        <article
-          class="prose max-w-none text-[16px] sm:text-[16.5px] leading-[1.8] tracking-[-0.005em] prose-headings:font-sans prose-headings:tracking-tight"
-        >
+        <div class="prose ed-prose max-w-none">
           <Content />
-        </article>
+        </div>
 
         {
-          relatedArticles.length > 0 && (
-            <section id="related-articles" class="mt-20" aria-labelledby="related-articles-title">
-              <div class="mb-6 flex items-end justify-between gap-6">
-                <div>
-                  <p class="mb-2 text-[10px] font-black uppercase tracking-[0.3em] opacity-35">
-                    Project Notes
-                  </p>
-                  <h2 id="related-articles-title" class="font-serif text-2xl font-bold tracking-tight md:text-3xl">
-                    Related Articles
-                  </h2>
-                </div>
-                <span class="text-[10px] font-bold tabular-nums opacity-35">
-                  {String(relatedArticles.length).padStart(2, "0")}
-                </span>
-              </div>
-
-              <div class="glass-panel overflow-hidden rounded-[1.75rem]">
-                {relatedArticles.map((article, index) => (
-                  <a
-                    href={`/articles/${article.id}`}
-                    class={`group flex flex-col gap-5 px-6 py-7 transition-colors hover:bg-black/[0.025] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-color dark:hover:bg-white/[0.035] sm:flex-row sm:items-center sm:justify-between md:px-8 ${index > 0 ? "border-t border-text-color/10" : ""}`}
-                  >
-                    <div class="min-w-0">
-                      <div class="mb-2 flex flex-wrap items-center gap-2 font-sans text-[9px] font-bold uppercase tracking-[0.2em] opacity-45">
-                        <time datetime={article.data.pubDate.toISOString()}>
-                          {formatDate(article.data.pubDate)}
-                        </time>
-                        <span aria-hidden="true">·</span>
-                        <span>{article.data.subcategory ?? article.data.category}</span>
-                      </div>
-                      <h3 class="font-sans text-xl font-bold tracking-tight transition-colors group-hover:text-accent-color md:text-2xl">
-                        {article.data.title}
-                      </h3>
-                      <p class="mt-3 max-w-2xl text-sm leading-relaxed opacity-60 break-keep">
-                        {article.data.description}
-                      </p>
-                    </div>
-                    <Icon name="arrow-right" class="shrink-0 text-[22px] opacity-45 transition-[transform,opacity,color] duration-300 group-hover:translate-x-0.5 group-hover:text-accent-color group-hover:opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
-                     />
-                  </a>
+          project.screenshots.length > 0 && (
+            <section id="screens" class="ed-detail-end" aria-labelledby="screens-title">
+              <h2 id="screens-title" class="ed-detail-subhead">화면</h2>
+              <div class="grid gap-8">
+                {project.screenshots.map((shot) => (
+                  <figure>
+                    <img
+                      src={shot.src}
+                      alt={shot.alt}
+                      width={shot.width}
+                      height={shot.height}
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full rounded-md border border-[var(--hairline-color)]"
+                    />
+                    <figcaption class="mt-3 text-[14px] leading-relaxed">
+                      <b>{shot.title}</b>
+                      <span class="text-[var(--muted-color)]"> — {shot.description}</span>
+                    </figcaption>
+                  </figure>
                 ))}
               </div>
             </section>
           )
         }
 
-        <!-- Bottom Navigation -->
-        <div class="mt-20 pt-10 border-t border-text-color/10 flex justify-end items-center">
-          <a
-            href="/project"
-            class="text-xs font-bold uppercase tracking-widest hover:text-accent-color transition-colors"
-            >Return to Showcase →</a
-          >
-        </div>
-      </section>
-    </div>
-
-      <!-- 3. Right Column: Sticky INDEX Sidebar -->
-      <div class="hidden xl:block w-full min-w-0">
-        <aside
-          class="sidebar-sticky w-full max-w-[280px] mr-auto hide-scrollbar reveal-up stagger-2"
-        >
-          <div class="flex flex-col pl-2 gap-1">
-            <!-- Header with TOC Icon -->
-            <div class="flex items-center gap-1.5 text-text-color opacity-60 mb-1 px-2">
-              <Icon name="toc" class="text-[15px]" />
-              <h3 class="text-[11px] font-bold tracking-[0.2em] uppercase font-sans">
-                INDEX
-              </h3>
-            </div>
-
-            <nav id="toc-container" class="relative flex flex-col ml-2 py-1 pl-1" aria-label="문서 목차">
-              <!-- Sliding Glass Highlight Pill -->
-              <div
-                id="toc-highlight"
-                class="absolute left-1 w-[calc(100%-8px)] rounded-[1.2rem] custom-glass-highlight z-0 pointer-events-none opacity-0 transition-all duration-400 ease-[cubic-bezier(0.25,1,0.5,1)] border border-white/20 dark:border-white/10 shadow-sm"
-              >
-              </div>
-
-              {
-                headings.length > 0 ? (
-                  headings.map((heading) => (
-                    <a
-                      href={`#${heading.slug}`}
-                      class="toc-item group relative z-10 flex items-start py-2 px-3 rounded-[1.1rem] transition-all duration-300 text-[13px] font-bold text-text-color opacity-75 hover:opacity-100"
-                      data-slug={heading.slug}
-                      data-depth={heading.depth}
-                    >
-                      <span class="line-clamp-2 leading-snug break-keep">
-                        {heading.text}
+        {
+          relatedArticles.length > 0 && (
+            <section id="related-articles" class="ed-detail-end" aria-labelledby="related-title">
+              <h2 id="related-title" class="ed-detail-subhead">관련 글</h2>
+              <ol class="ed-index">
+                {relatedArticles.map((article) => (
+                  <li>
+                    <a href={`/articles/${article.id}`} class="ed-index-row">
+                      <time class="ed-index-date" datetime={article.data.pubDate.toISOString()}>{formatDate(article.data.pubDate)}</time>
+                      <span class="ed-index-body">
+                        <span class="ed-index-title">{article.data.title}</span>
+                        <span class="ed-index-desc">{article.data.description}</span>
                       </span>
+                      <span class="ed-index-cat">{article.data.category}</span>
                     </a>
-                  ))
-                ) : (
-                  <div class="py-2 pl-3 text-[12px] font-medium text-text-color opacity-50">
-                    There is no index.
-                  </div>
-                )
-              }
-            </nav>
-          </div>
-        </aside>
-      </div>
-    </div>
-
-    <!-- Floating Glassmorphic Back to Top Button -->
-    <button
-      id="back-to-top-btn"
-      type="button"
-      class="fixed bottom-8 right-8 z-40 w-11 h-11 flex items-center justify-center rounded-full glass-panel custom-glass-highlight border border-white/30 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.18)] opacity-0 translate-y-4 pointer-events-none transition-all duration-300 hover:scale-110 hover:border-accent-color text-text-color group cursor-pointer"
-      aria-label="최상단으로 이동"
-    >
-      <Icon name="arrow-up" class="text-[20px] transition-transform duration-300 group-hover:-translate-y-0.5" />
-    </button>
-  </main>
-
-  <script>
-    document.addEventListener("astro:page-load", () => {
-      const revealObserver = new IntersectionObserver(
-        (entries, observer) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("active");
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { root: null, rootMargin: "0px 0px 150px 0px", threshold: 0.05 },
-      );
-
-      document.querySelectorAll(".reveal-up").forEach((el) => revealObserver.observe(el));
-
-      // Floating Back to Top Button Logic
-      const backToTopBtn = document.getElementById("back-to-top-btn");
-      const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-      backToTopBtn?.addEventListener("click", scrollToTop);
-
-      // Table of Contents (TOC) Interactive Logic & ScrollSpy
-      const tocContainer = document.getElementById("toc-container");
-      const tocHighlight = document.getElementById("toc-highlight");
-      const tocItems = document.querySelectorAll<HTMLElement>(".toc-item");
-
-      if (tocContainer && tocHighlight && tocItems.length > 0) {
-        let activeTocItem: HTMLElement | null = null;
-        let isHovering = false;
-
-        const moveHighlight = (item: HTMLElement) => {
-          const top = item.offsetTop;
-          const height = item.offsetHeight;
-          tocHighlight.style.top = `${top}px`;
-          tocHighlight.style.height = `${height}px`;
-          tocHighlight.style.opacity = "1";
-
-          tocItems.forEach((el) => {
-            el.classList.remove("text-accent-color", "opacity-100");
-            el.classList.add("opacity-75");
-          });
-
-          item.classList.remove("opacity-75");
-          item.classList.add("text-accent-color", "opacity-100");
-        };
-
-        tocItems.forEach((item) => {
-          item.addEventListener("mouseenter", () => {
-            isHovering = true;
-            moveHighlight(item);
-          });
-        });
-
-        tocContainer.addEventListener("mouseleave", () => {
-          isHovering = false;
-          if (activeTocItem) {
-            moveHighlight(activeTocItem);
-          } else {
-            tocHighlight.style.opacity = "0";
-          }
-        });
-
-        tocItems.forEach((item) => {
-          item.addEventListener("click", (e) => {
-            e.preventDefault();
-            const targetId = item.getAttribute("href")?.slice(1);
-            if (!targetId) return;
-
-            const targetEl = document.getElementById(targetId);
-            if (targetEl) {
-              const headerOffset = 100;
-              const elementPosition = targetEl.getBoundingClientRect().top;
-              const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-              window.scrollTo({
-                top: offsetPosition,
-                behavior: "smooth",
-              });
-              activeTocItem = item;
-              moveHighlight(item);
-            }
-          });
-        });
-
-        const targetElements = Array.from(
-          document.querySelectorAll<HTMLElement>(
-            "#overview, #interface-walkthrough, .prose h2, #related-articles"
+                  </li>
+                ))}
+              </ol>
+            </section>
           )
-        );
-        let targetOffsets: { id: string; offsetTop: number }[] = [];
-
-        const calculateOffsets = () => {
-          targetOffsets = targetElements.map((el) => ({
-            id: el.id,
-            offsetTop: el.offsetTop,
-          }));
-        };
-
-        calculateOffsets();
-        window.addEventListener("resize", calculateOffsets);
-
-        const onScroll = () => {
-          const scrollY = window.scrollY;
-
-          // Toggle Floating Top Button
-          if (backToTopBtn) {
-            if (scrollY > 300) {
-              backToTopBtn.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
-              backToTopBtn.classList.add("opacity-100", "translate-y-0", "pointer-events-auto");
-            } else {
-              backToTopBtn.classList.add("opacity-0", "translate-y-4", "pointer-events-none");
-              backToTopBtn.classList.remove("opacity-100", "translate-y-0", "pointer-events-auto");
-            }
-          }
-
-          const scrollPos = scrollY + 140;
-          let currentId: string | null = null;
-
-          for (let i = targetOffsets.length - 1; i >= 0; i--) {
-            if (scrollPos >= targetOffsets[i].offsetTop) {
-              currentId = targetOffsets[i].id;
-              break;
-            }
-          }
-
-          if (currentId) {
-            const activeEl = document.querySelector<HTMLElement>(`.toc-item[data-slug="${currentId}"]`);
-            if (activeEl && activeEl !== activeTocItem) {
-              activeTocItem = activeEl;
-              if (!isHovering) moveHighlight(activeEl);
-            }
-          } else if (tocItems.length > 0 && !activeTocItem) {
-            activeTocItem = tocItems[0];
-            if (!isHovering) moveHighlight(tocItems[0]);
-          }
-        };
-
-        window.addEventListener("scroll", onScroll, { passive: true });
-        setTimeout(onScroll, 100);
-      }
-
-      document.querySelectorAll("[data-project-gallery]").forEach((gallery) => {
-        const track = gallery.querySelector("[data-gallery-track]");
-        const previousButton = gallery.querySelector("[data-gallery-previous]");
-        const nextButton = gallery.querySelector("[data-gallery-next]");
-
-        if (
-          !(track instanceof HTMLElement) ||
-          !(previousButton instanceof HTMLButtonElement) ||
-          !(nextButton instanceof HTMLButtonElement)
-        ) {
-          return;
         }
 
-        const updateButtonState = () => {
-          const maxScrollLeft = track.scrollWidth - track.clientWidth;
-          previousButton.disabled = track.scrollLeft <= 4;
-          nextButton.disabled = track.scrollLeft >= maxScrollLeft - 4;
-        };
+        <nav class="ed-pager" aria-label="이전 및 다음 프로젝트">
+          {prev ? (
+            <a href={`/project/${prev.id}`}>
+              <span class="ed-meta">← Previous</span>
+              <span class="ed-pager-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span class="ed-pager-empty"><span class="ed-meta">← Previous</span>첫 프로젝트입니다</span>
+          )}
+          {next ? (
+            <a href={`/project/${next.id}`} class="text-right">
+              <span class="ed-meta">Next →</span>
+              <span class="ed-pager-title">{next.data.title}</span>
+            </a>
+          ) : (
+            <span class="ed-pager-empty text-right"><span class="ed-meta">Next →</span>마지막 프로젝트입니다</span>
+          )}
+        </nav>
+      </article>
 
-        const getScrollStep = () => {
-          const firstItem = track.querySelector("figure");
-          if (!(firstItem instanceof HTMLElement)) {
-            return track.clientWidth * 0.8;
-          }
-
-          const trackStyle = window.getComputedStyle(track);
-          const gap = Number.parseFloat(trackStyle.columnGap || trackStyle.gap) || 0;
-          return firstItem.offsetWidth + gap;
-        };
-
-        const scrollGallery = (direction: number) => {
-          const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          track.scrollBy({
-            left: direction * getScrollStep(),
-            behavior: reduceMotion ? "auto" : "smooth",
-          });
-        };
-
-        previousButton.addEventListener("click", () => scrollGallery(-1));
-        nextButton.addEventListener("click", () => scrollGallery(1));
-        track.addEventListener("scroll", updateButtonState, { passive: true });
-        window.addEventListener("resize", updateButtonState, { passive: true });
-        updateButtonState();
-
-        const dialog = gallery.querySelector("[data-gallery-dialog]");
-        const dialogImage = gallery.querySelector("[data-gallery-dialog-image]");
-        const dialogTitle = gallery.querySelector("[data-gallery-dialog-title]");
-        const dialogDescription = gallery.querySelector("[data-gallery-dialog-description]");
-        const dialogCount = gallery.querySelector("[data-gallery-dialog-count]");
-        const dialogViewport = gallery.querySelector("[data-gallery-dialog-viewport]");
-        const closeButton = gallery.querySelector("[data-gallery-close]");
-        const modalPreviousButton = gallery.querySelector("[data-gallery-dialog-previous]");
-        const modalNextButton = gallery.querySelector("[data-gallery-dialog-next]");
-        const zoomOutButton = gallery.querySelector("[data-gallery-zoom-out]");
-        const zoomResetButton = gallery.querySelector("[data-gallery-zoom-reset]");
-        const zoomInButton = gallery.querySelector("[data-gallery-zoom-in]");
-        const zoomValue = gallery.querySelector("[data-gallery-zoom-value]");
-        const modalTriggers = Array.from(
-          gallery.querySelectorAll("[data-gallery-open]"),
-        ).filter((trigger): trigger is HTMLButtonElement => trigger instanceof HTMLButtonElement);
-
-        if (
-          !(dialog instanceof HTMLDialogElement) ||
-          !(dialogImage instanceof HTMLImageElement) ||
-          !(dialogTitle instanceof HTMLElement) ||
-          !(dialogDescription instanceof HTMLElement) ||
-          !(dialogCount instanceof HTMLElement) ||
-          !(dialogViewport instanceof HTMLElement) ||
-          !(closeButton instanceof HTMLButtonElement) ||
-          !(modalPreviousButton instanceof HTMLButtonElement) ||
-          !(modalNextButton instanceof HTMLButtonElement) ||
-          !(zoomOutButton instanceof HTMLButtonElement) ||
-          !(zoomResetButton instanceof HTMLButtonElement) ||
-          !(zoomInButton instanceof HTMLButtonElement) ||
-          !(zoomValue instanceof HTMLElement) ||
-          modalTriggers.length === 0
-        ) {
-          return;
-        }
-
-        let activeModalIndex = 0;
-        let modalZoom = 1;
-        const minimumZoom = 1;
-        const maximumZoom = 2.5;
-        const zoomStep = 0.25;
-
-        const applyModalZoom = () => {
-          if (!dialogImage.naturalWidth || !dialogImage.naturalHeight) {
-            return;
-          }
-
-          const horizontalPadding = window.innerWidth >= 640 ? 48 : 24;
-          const availableWidth = Math.max(240, dialogViewport.clientWidth - horizontalPadding);
-          const availableHeight = Math.max(220, window.innerHeight * 0.72);
-          const fitScale = Math.min(
-            availableWidth / dialogImage.naturalWidth,
-            availableHeight / dialogImage.naturalHeight,
-            1,
-          );
-
-          dialogImage.style.maxWidth = "none";
-          dialogImage.style.maxHeight = "none";
-          dialogImage.style.width = `${Math.round(dialogImage.naturalWidth * fitScale * modalZoom)}px`;
-          dialogImage.style.height = `${Math.round(dialogImage.naturalHeight * fitScale * modalZoom)}px`;
-          dialogImage.classList.toggle("is-zoomed", modalZoom > minimumZoom);
-          zoomValue.textContent = `${Math.round(modalZoom * 100)}%`;
-          zoomOutButton.disabled = modalZoom <= minimumZoom;
-          zoomInButton.disabled = modalZoom >= maximumZoom;
-        };
-
-        const setModalZoom = (nextZoom: number, resetScroll = false) => {
-          modalZoom = Math.min(maximumZoom, Math.max(minimumZoom, nextZoom));
-          applyModalZoom();
-
-          if (resetScroll) {
-            dialogViewport.scrollTo({ top: 0, left: 0 });
-          }
-        };
-
-        const resetModalZoom = () => {
-          setModalZoom(minimumZoom, true);
-        };
-
-        const showModalScreen = (index: number) => {
-          activeModalIndex = (index + modalTriggers.length) % modalTriggers.length;
-          const trigger = modalTriggers[activeModalIndex];
-
-          dialogImage.src = trigger.dataset.gallerySrc ?? "";
-          dialogImage.alt = trigger.dataset.galleryAlt ?? "";
-          dialogImage.width = Number(trigger.dataset.galleryWidth) || dialogImage.width;
-          dialogImage.height = Number(trigger.dataset.galleryHeight) || dialogImage.height;
-          dialogTitle.textContent = trigger.dataset.galleryTitle ?? "";
-          dialogDescription.textContent = trigger.dataset.galleryDescription ?? "";
-          dialogCount.textContent = `${String(activeModalIndex + 1).padStart(2, "0")} / ${String(modalTriggers.length).padStart(2, "0")}`;
-          modalZoom = minimumZoom;
-          requestAnimationFrame(resetModalZoom);
-        };
-
-        dialogImage.addEventListener("load", resetModalZoom);
-        dialogImage.addEventListener("click", () => {
-          setModalZoom(modalZoom === minimumZoom ? 2 : minimumZoom, true);
-        });
-        zoomOutButton.addEventListener("click", () => {
-          setModalZoom(modalZoom - zoomStep);
-        });
-        zoomResetButton.addEventListener("click", resetModalZoom);
-        zoomInButton.addEventListener("click", () => {
-          setModalZoom(modalZoom + zoomStep);
-        });
-
-        modalTriggers.forEach((trigger, index) => {
-          trigger.addEventListener("click", () => {
-            showModalScreen(index);
-            dialog.showModal();
-            requestAnimationFrame(resetModalZoom);
-          });
-        });
-
-        modalPreviousButton.addEventListener("click", () => {
-          showModalScreen(activeModalIndex - 1);
-        });
-        modalNextButton.addEventListener("click", () => {
-          showModalScreen(activeModalIndex + 1);
-        });
-        closeButton.addEventListener("click", () => {
-          resetModalZoom();
-          dialog.close();
-        });
-        dialog.addEventListener("keydown", (event) => {
-          if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            showModalScreen(activeModalIndex - 1);
-          } else if (event.key === "ArrowRight") {
-            event.preventDefault();
-            showModalScreen(activeModalIndex + 1);
-          }
-        });
-        dialog.addEventListener("click", (event) => {
-          if (event.target === dialog) {
-            dialog.close();
-          }
-        });
-      });
-    });
-  </script>
-
-  <style>
-    .project-gallery-track {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .project-gallery-track::-webkit-scrollbar {
-      display: none;
-    }
-
-    .project-gallery-track:focus-visible {
-      outline: 2px solid var(--accent-color);
-      outline-offset: 6px;
-    }
-
-    .project-gallery-dialog[open] {
-      animation: project-gallery-dialog-in 180ms ease-out;
-    }
-
-    .project-gallery-dialog-surface {
-      background: color-mix(in srgb, var(--bg-color) 95%, transparent);
-    }
-
-    .project-gallery-dialog-close {
-      background: color-mix(in srgb, var(--bg-color) 82%, transparent);
-    }
-
-    [data-gallery-zoom-toggle].is-zoomed {
-      cursor: zoom-out;
-    }
-
-    @keyframes project-gallery-dialog-in {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.99);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .project-gallery-dialog[open] {
-        animation: none;
-      }
-    }
-  </style>
+      <aside class="hidden xl:block">
+        <Toc headings={tocHeadings} variant="aside" />
+      </aside>
+    </div>
+  </main>
 </BaseLayout>

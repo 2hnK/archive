@@ -1,138 +1,88 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Icon from "../components/Icon.astro";
-import { getPublishedArticles, getPublishedProjects, formatDate } from "../lib/content";
+import GithubActivity from "../components/GithubActivity.astro";
+import { getPublishedArticles, formatDate } from "../lib/content";
 
-// 홈: 소개 → 대표 프로젝트 → 최근 글. 각 목록 페이지로 이어지는 입구 역할만 한다.
-const latestArticles = (await getPublishedArticles()).slice(0, 3);
-const featuredProjects = (await getPublishedProjects()).slice(0, 2);
+// 홈: 계절 이미지(오른쪽 아래에 좋아하는 시) → 최근 글 → GitHub 잔디. 이름과 소개는 About, 프로젝트는 Projects에서 한다.
+
+// 좋아하는 시: 사진 오른쪽 아래(담장 쪽)에 흰 글씨로 얹는다. 한 줄에 한 행씩 적는다. 빈 문자열("")은 연 사이 빈 줄이 된다.
+// 공개 사이트라 시 전문 대신 첫 소절만 출처와 함께 인용한다.
+const poem = {
+  lines: ["길이 끝나면", "거기 새로운 길이 열린다"],
+  author: "박노해",
+  title: "길이 끝나면",
+};
+
+// 시에 쓰인 글자만 담은 명조 글꼴 (Google Fonts text= 부분 집합)
+const poemFontHref = `https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap&text=${encodeURIComponent(
+  [...new Set(poem.lines.join(""))].join(""),
+)}`;
+
+const latestArticles = (await getPublishedArticles()).slice(0, 4);
 ---
 
-<BaseLayout title="김지훈 | Backend Engineer" description="백엔드 개발자 김지훈의 프로젝트와 기술 기록">
-  <main class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 xl:px-4 pt-28 md:pt-36 pb-24">
-    <div class="mx-auto w-full max-w-[900px]">
-      <!-- Intro -->
-      <section class="home-intro grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_300px] md:gap-14">
-        <div class="reveal-up">
-          <p class="home-eyebrow">Backend Engineer — Kim Jihun</p>
-          <h1 class="mt-4 font-serif text-[3.25rem] font-bold leading-none tracking-tight text-text-color md:text-[4.25rem]">
-            김지훈
-          </h1>
-          <!-- 소개 문구는 초안입니다. 직접 다듬어 주세요. -->
-          <p class="mt-6 max-w-[30rem] text-[16.5px] leading-[1.8] text-text-color opacity-80 md:text-[17.5px]">
-            Spring 기반 백엔드와 LLM 파이프라인을 만듭니다. 문제를 끝까지 추적하고, 그 과정을 기록으로 남깁니다.
-          </p>
+<BaseLayout title="DEVARCHIVE" description="백엔드 개발자 김지훈의 개발 기록과 프로젝트">
+  <link slot="head" rel="stylesheet" href={poemFontHref} />
+  <main class="ed-page">
+    <h1 class="sr-only">DEVARCHIVE</h1>
 
-          <div class="mt-8 flex flex-wrap items-center gap-3">
-            <a href="/project" class="home-cta home-cta--primary">
-              프로젝트 보기
-              <Icon name="arrow-right" class="text-[15px]" />
-            </a>
-            <a href="/articles" class="home-cta">
-              글 읽기
-            </a>
-            <span class="mx-1 hidden h-5 w-px bg-text-color/15 sm:block" aria-hidden="true"></span>
-            <a href="mailto:kimgh921@gmail.com" class="home-icon-link" aria-label="이메일">
-              <Icon name="mail" class="text-[18px]" />
-            </a>
-            <a href="https://github.com/2hnk" target="_blank" rel="noopener noreferrer" class="home-icon-link" aria-label="GitHub">
-              <Icon name="github" class="text-[18px]" />
-            </a>
-          </div>
-        </div>
+    <figure class="ed-wrap ed-hero reveal-up">
+      <img
+        src="/images/winter-cat.webp"
+        srcset="/images/winter-cat-1200.webp 1200w, /images/winter-cat.webp 2048w"
+        sizes="(min-width: 1180px) 1116px, calc(100vw - 2rem)"
+        width="2048"
+        height="768"
+        alt="눈 내리는 담장 위에 산타 모자와 빨간 목도리를 한 눈 고양이가 엎드려 있고, 옆에 선물 상자와 별 등불, 작은 눈사람이 놓인 그림"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <figcaption class="ed-hero-poem">
+        <p class="ed-poem-lines">
+          {poem.lines.map((line) => (line ? <span>{line}</span> : <span class="ed-poem-gap" aria-hidden="true" />))}
+        </p>
+        <p class="ed-poem-cite">
+          — {poem.author}, <cite>「{poem.title}」</cite>
+        </p>
+      </figcaption>
+    </figure>
 
-        <figure class="home-photo reveal-up stagger-1">
-          <img
-            src="/images/night-cat-portrait-900.webp"
-            srcset="/images/night-cat-portrait-900.webp 900w, /images/night-cat-portrait-1500.webp 1500w"
-            sizes="(min-width: 768px) 300px, 100vw"
-            width="900"
-            height="1200"
-            alt="밤거리 연석 위에 엎드린 검은 고양이와 멀리 가로등, 흰 차가 보이는 사진"
-            fetchpriority="high"
-            decoding="async"
-          />
-          <figcaption class="home-photo-caption">
-            <span>Fig. 01 — Night, curbside</span>
-          </figcaption>
-        </figure>
-      </section>
-
-      <!-- Selected Projects -->
-      <section class="mt-24 md:mt-32" aria-labelledby="home-projects-title">
-        <div class="home-section-head reveal-up">
-          <h2 id="home-projects-title" class="home-section-title">Selected Projects</h2>
-          <a href="/project" class="home-more">
-            모든 프로젝트
-            <Icon name="arrow-right" class="text-[14px]" />
-          </a>
-        </div>
-
-        <div class="grid gap-5 md:grid-cols-2">
-          {
-            featuredProjects.map((project, index) => (
-              <a
-                href={`/project/${project.id}`}
-                class="home-project group glass-panel reveal-up"
-                style={`--stagger: ${index}`}
-              >
-                <div class="home-project-cover">
-                  <img src={project.data.cover} alt="" loading="lazy" decoding="async" />
-                </div>
-                <div class="p-5 sm:p-6">
-                  <p class="home-meta">
-                    {project.data.year} · Project {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 class="mt-2 font-sans text-[1.35rem] font-bold tracking-tight text-text-color transition-colors duration-300 group-hover:text-accent-color">
-                    {project.data.title}
-                  </h3>
-                  <p class="mt-2 line-clamp-2 text-[14px] leading-relaxed text-text-color opacity-70">
-                    {project.data.description}
-                  </p>
-                  <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="주요 기술">
-                    {(project.data.cardTags ?? project.data.tags).slice(0, 4).map((tag) => (
-                      <li class="home-tag">{tag}</li>
-                    ))}
-                  </ul>
-                </div>
+    <!-- 최근 글 -->
+    <section class="ed-wrap ed-section" aria-labelledby="home-writing-title">
+      <div class="ed-section-head reveal-up">
+        <h2 id="home-writing-title">최근 글</h2>
+        <a href="/articles">모든 글 →</a>
+      </div>
+      <ol class="ed-index">
+        {
+          latestArticles.map((article) => (
+            <li class="reveal-up">
+              <a href={`/articles/${article.id}`} class="ed-index-row">
+                <time class="ed-index-date" datetime={article.data.pubDate.toISOString()}>
+                  {formatDate(article.data.pubDate)}
+                </time>
+                <span class="ed-index-body">
+                  <span class="ed-index-title">{article.data.title}</span>
+                  <span class="ed-index-desc">{article.data.description}</span>
+                </span>
+                <span class="ed-index-cat">{article.data.category}</span>
               </a>
-            ))
-          }
-        </div>
-      </section>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
 
-      <!-- Latest Writing -->
-      <section class="mt-24 md:mt-28" aria-labelledby="home-articles-title">
-        <div class="home-section-head reveal-up">
-          <h2 id="home-articles-title" class="home-section-title">Latest Writing</h2>
-          <a href="/articles" class="home-more">
-            모든 글
-            <Icon name="arrow-right" class="text-[14px]" />
-          </a>
-        </div>
+    <!-- 기록: GitHub 잔디 -->
+    <section class="ed-wrap ed-section" aria-labelledby="home-log-title">
+      <div class="ed-section-head reveal-up">
+        <h2 id="home-log-title">기록</h2>
+        <a href="https://github.com/2hnk" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
 
-        <ol class="home-writing reveal-up">
-          {
-            latestArticles.map((article) => (
-              <li>
-                <a href={`/articles/${article.id}`} class="home-writing-item group">
-                  <time datetime={article.data.pubDate.toISOString()} class="home-meta tabular-nums">
-                    {formatDate(article.data.pubDate)}
-                  </time>
-                  <div class="min-w-0">
-                    <p class="home-meta text-accent-color">{article.data.category}</p>
-                    <h3 class="mt-1 font-sans text-[16.5px] font-bold leading-snug tracking-tight text-text-color transition-colors duration-300 group-hover:text-accent-color">
-                      {article.data.title}
-                    </h3>
-                    <p class="mt-1 line-clamp-1 text-[13.5px] text-text-color opacity-65">{article.data.description}</p>
-                  </div>
-                  <Icon name="arrow-right" class="home-writing-arrow text-[17px]" />
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-    </div>
+      <div class="reveal-up">
+        <GithubActivity username="2hnk" />
+      </div>
+    </section>
   </main>
 </BaseLayout>

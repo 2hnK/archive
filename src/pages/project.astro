@@ -1,94 +1,45 @@
 ---
-import Icon from "../components/Icon.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
+import { getPublishedProjects, parseProjectPeriod } from "../lib/content";
 
-import { getPublishedProjects } from "../lib/content";
-
-const projects = (await getPublishedProjects()).map((entry) => ({
-  title: entry.data.title,
-  description: entry.data.description,
-  tags: entry.data.cardTags ?? entry.data.tags.slice(0, 8),
-  url: `/project/${entry.id}`,
-  year: entry.data.year,
-  image: entry.data.cover,
-}));
+// Projects: 시작 연·월 기준 최신순 카드 격자.
+// 기간은 각 프로젝트 frontmatter의 period("YYYY.MM ~ YYYY.MM")에서 읽는다.
+const projects = (await getPublishedProjects())
+  .map((entry) => ({ entry, period: parseProjectPeriod(entry.data.period, entry.data.year) }))
+  .sort((a, b) => b.period.sortKey - a.period.sortKey);
 ---
 
-<BaseLayout title="Projects | DEVARCHIVE" description="Selected Projects">
-  <PageHero index="02" label="Work" title="Projects" subtitle="Engineering Architecture & System Development" />
-  <main class="mx-auto w-full max-w-[1700px] px-4 sm:px-6 md:px-8 xl:px-4 pt-10 md:pt-14 pb-32 min-h-[70vh]">
-    <div class="w-full max-w-[900px] mx-auto">
+<BaseLayout title="Projects | DEVARCHIVE" description="김지훈이 만든 프로젝트를 최신순으로 모은 목록">
+  <main class="ed-page">
+    <PageHero label="Work" title="Projects" lede="직접 만들면서 고민하고 배운 것들을 최근 것부터 모았어요." />
 
-      <div class="flex flex-col gap-6">
+    <ul class="ed-wrap ed-projects" aria-label="프로젝트 목록">
       {
-        projects.map((proj, i) => (
-          <a
-            href={proj.url}
-            class="group relative grid overflow-hidden rounded-[1.75rem] glass-panel reveal-up stagger-1 transition-[border-color,box-shadow,transform] duration-500 ease-out hover:-translate-y-0.5 hover:border-accent-color/20 focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-color md:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.85fr)] motion-reduce:transform-none motion-reduce:transition-none"
-          >
-            <!-- Content -->
-            <div class="order-2 flex min-w-0 flex-col p-6 sm:p-7 md:order-1 md:p-8 lg:p-9">
-              <div class="flex items-center gap-3 font-sans text-[9px] font-bold uppercase tracking-[0.2em]">
-                <span class="glass-pill inline-flex border border-text-color/10 px-2.5 py-1 text-accent-color">
-                  {proj.year}
-                </span>
-                <span class="opacity-40">
-                  Project {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
-
-              <h2 class="mt-4 font-sans text-2xl font-bold tracking-tight transition-colors duration-300 group-hover:text-accent-color group-focus-visible:text-accent-color sm:text-3xl md:mt-5 md:text-4xl">
-                {proj.title}
-              </h2>
-
-              <p class="mt-3 max-w-xl font-sans text-xs sm:text-sm font-normal leading-relaxed text-text-color opacity-70 break-keep">
-                {proj.description}
-              </p>
-
-              <div class="mt-5 flex flex-wrap gap-1.5">
-                {proj.tags.map(tag => (
-                  <span class="glass-pill border border-text-color/15 px-2.5 py-0.5 font-sans text-[9px] font-semibold uppercase tracking-wider opacity-70 shadow-sm shadow-black/5 transition-[border-color,opacity] duration-300 group-hover:border-accent-color/50 group-hover:opacity-100 group-focus-visible:border-accent-color/50 group-focus-visible:opacity-100 dark:shadow-white/5">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <!-- Project visual -->
-            <div class="relative order-1 min-h-[200px] overflow-hidden border-b border-text-color/10 bg-black/5 md:order-2 md:min-h-full md:border-b-0 md:border-l dark:bg-white/5">
-              <img
-                src={proj.image}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.025] group-focus-visible:scale-[1.025] motion-reduce:transform-none motion-reduce:transition-none"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/5"></div>
-              <div class="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/25 text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.5)] backdrop-blur-md transition-[background-color,border-color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-white/60 group-hover:bg-accent-color group-focus-visible:-translate-y-0.5 group-focus-visible:border-white/60 group-focus-visible:bg-accent-color motion-reduce:transform-none motion-reduce:transition-none">
-                <Icon name="arrow-right" class="text-lg transition-transform duration-300 group-hover:-rotate-45 group-focus-visible:-rotate-45 motion-reduce:transform-none motion-reduce:transition-none" />
-              </div>
-            </div>
-          </a>
-        ))
+        projects.map(({ entry, period }, index) => {
+          const tags = (entry.data.cardTags ?? entry.data.tags).slice(0, 5);
+          return (
+            <li class="reveal-up">
+              <a href={`/project/${entry.id}`} class="ed-project-card">
+                <div class="ed-project-img">
+                  <img src={entry.data.cover} alt="" loading={index < 2 ? "eager" : "lazy"} decoding="async" />
+                </div>
+                <p class="ed-project-meta">
+                  <span>{period.label}</span>
+                  {index === 0 && <span class="ed-project-new">최근</span>}
+                </p>
+                <h2 class="ed-project-title">{entry.data.title}</h2>
+                <p class="ed-project-desc">{entry.data.description}</p>
+                {tags.length > 0 && (
+                  <ul class="ed-project-tags" aria-label="기술 스택">
+                    {tags.map((tag) => <li>{tag}</li>)}
+                  </ul>
+                )}
+              </a>
+            </li>
+          );
+        })
       }
-    </div>
-    </div>
+    </ul>
   </main>
-  
-  <script>
-    document.addEventListener("astro:page-load", () => {
-      const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("active");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { root: null, rootMargin: "0px 0px -50px 0px", threshold: 0.1 });
-
-      document.querySelectorAll(".reveal-up").forEach(el => revealObserver.observe(el));
-    });
-  </script>
-
 </BaseLayout>

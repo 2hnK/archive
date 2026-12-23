@@ -2,9 +2,11 @@
 import Icon from "./Icon.astro";
 // src/components/Navbar.astro
 const currentPath = Astro.url.pathname;
-const hasHomeHero = ["/articles", "/project", "/about"].includes(currentPath.replace(/\/$/, "") || "/");
+const isHome = (currentPath.replace(/\/$/, "") || "/") === "/";
+const isActiveLink = (href: string) => (href === "/" ? isHome : currentPath.startsWith(href));
 
 const navLinks = [
+  { name: "Home", href: "/" },
   { name: "Articles", href: "/articles" },
   { name: "Projects", href: "/project" },
   { name: "About", href: "/about" },
@@ -17,7 +19,6 @@ const navLinks = [
     "fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out border-b border-black/5 dark:border-white/10",
     "bg-[rgba(255,255,255,0.3)] dark:bg-[rgba(15,15,15,0.3)]",
     "backdrop-blur-[32px] backdrop-saturate-[200%] -webkit-backdrop-blur-[32px]",
-    { "home-nav": hasHomeHero },
   ]}
 >
   <div class="relative flex h-16 px-4 sm:px-6 md:px-12 lg:px-24 w-full items-center">
@@ -38,8 +39,7 @@ const navLinks = [
       </div>
       {
         navLinks.map((link) => {
-          const isActive =
-            currentPath.startsWith(link.href);
+          const isActive = isActiveLink(link.href);
           return (
             <a
               class={`nav-link relative z-10 px-5 py-2 flex items-center justify-center transition-colors duration-300 ${
@@ -141,8 +141,7 @@ const navLinks = [
     <div class="flex flex-col p-6 gap-4">
       {
         navLinks.map((link) => {
-          const isActive =
-            currentPath.startsWith(link.href);
+          const isActive = isActiveLink(link.href);
           return (
             <a
               href={link.href}
@@ -164,23 +163,6 @@ const navLinks = [
     // Theme toggle
     const themeToggleBtn = document.getElementById("theme-toggle");
     const themeIcon = document.getElementById("theme-icon");
-    const mainNav = document.getElementById("main-nav");
-    const homeHero = document.querySelector<HTMLElement>(".page-hero-photo");
-    const navWindow = window as Window & { __homeNavController?: AbortController };
-    navWindow.__homeNavController?.abort();
-    const homeNavController = new AbortController();
-    navWindow.__homeNavController = homeNavController;
-
-    const updateHomeNavSurface = () => {
-      if (!mainNav?.classList.contains("home-nav") || !homeHero) return;
-      mainNav.classList.toggle("home-nav-scrolled", homeHero.getBoundingClientRect().bottom <= 96);
-    };
-
-    updateHomeNavSurface();
-    window.addEventListener("scroll", updateHomeNavSurface, { passive: true, signal: homeNavController.signal });
-    window.addEventListener("resize", updateHomeNavSurface, { passive: true, signal: homeNavController.signal });
-    document.addEventListener("astro:before-swap", () => homeNavController.abort(), { once: true });
-
     if (!themeIcon) return;
 
     themeToggleBtn?.addEventListener("click", () => {

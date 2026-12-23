@@ -7,7 +7,7 @@ subcategory: "LLM Pipeline"
 pubDate: 2026-07-22
 imageUrl: "./images/ai-textbook-chunking-strategy/chunking-strategies-overview.png"
 projects:
-  - "dyslexia-kit"
+  - "reading-bridge"
 ---
 
 난독증 아동을 위한 교안 생성 프로젝트에서, PDF 원서를 AI로 난독증 친화 교안으로 바꾸는 파이프라인을 맡았다. 처음에는 가장 직관적인 방법인 페이지 단위 처리를 골랐다.
