@@ -10,6 +10,8 @@ timestamp: "2026-07-21T00:00:00+09:00"
 
 ## Status
 
+Superseded by [005](005-editorial-redesign.md) (2026-12-23). 아래는 당시 기록이다.
+
 Accepted
 
 ## Context

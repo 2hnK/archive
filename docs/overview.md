@@ -21,21 +21,20 @@ DevArchive는 Astro로 구성된 정적 개발 아카이브 사이트다. 홈, �
 - Editorial
 - Artistic archive
 - High contrast
-- Glassmorphism
-- Serif hero typography
-- Minimal monochrome with restrained blue accent
-- Consolidated glass panels and internal hairlines
+- Bold sans typography (Pretendard)
+- Neutral ground with a single orange accent
+- Rules and hairlines instead of cards
 - Small uppercase metadata
 - Restrained reveal motion
 - Static content first
 
 ## Main User Flows
 
-- 홈의 집중된 히어로 CTA와 최신 아티클·대표 프로젝트 카드에서 Articles와 Projects로 이동한다.
-- 아티클 목록에서 피드/그리드 뷰를 전환하고 카테고리로 필터링한다.
+- 홈의 최근 글 목록에서 Articles로, 내비게이션에서 Projects로 이동한다.
+- 아티클 목록에서 카테고리 탭으로 필터링한다.
 - 아티클 상세에서 본문과 우측 목차를 함께 탐색한다.
-- 프로젝트 목록에서 카드형 프로젝트를 확인하고 프로젝트 상세 기록으로 이동한다.
-- 소개 페이지에서 이력, 기술 스택, 자격 정보를 확인한다.
+- 프로젝트 목록의 펼침면에서 프로젝트 상세 기록으로 이동한다.
+- 소개 페이지에서 자기소개, 프로필, 이력을 확인한다.
 
 ## Documentation Policy
 

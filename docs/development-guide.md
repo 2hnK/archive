@@ -40,9 +40,9 @@ npm run preview
 - HTML 구조는 페이지별 역할이 분명하도록 유지한다.
 - 공통 UI는 컴포넌트로 분리하되, 단순 반복이 아닌 경우 과도하게 추상화하지 않는다.
 - 기존 Tailwind 유틸리티 조합을 먼저 재사용한다.
-- `glass-panel`, `glass-pill`, `custom-glass-highlight`, `editorial-list`, `reveal-up`, `prose`와 같은 기존 공통 스타일을 우선한다.
-- 여러 관련 항목은 작은 카드를 반복하기보다 단일 `glass-panel`과 내부 hairline으로 묶는 패턴을 우선 검토한다.
-- React hydration은 정적 HTML/CSS로 해결할 수 없는 제한된 상호작용에만 사용한다. 현재 React Bits 사용 범위는 About의 두 interaction island다.
+- `global.css`의 "Editorial" 공통 스타일(`.ed-*`), `reveal-up`, `prose`를 우선한다.
+- 여러 관련 항목은 카드를 반복하기보다 선과 여백으로 나누는 `.ed-index`, `.ed-spread` 패턴을 우선 검토한다.
+- React hydration은 정적 HTML/CSS로 해결할 수 없는 제한된 상호작용에만 사용한다. 현재 React island는 없다.
 - 반응형 기준은 기존 `sm`, `md`, `lg`, `xl` 분기와 폭 제한을 따른다.
 
 ## Adding Articles
